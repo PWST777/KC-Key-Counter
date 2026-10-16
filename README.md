@@ -19,7 +19,7 @@ This is the side of the circuit that gets mouse and keyboard inputs to be proces
 **Board 3:** Gets all inputs from both the mouse and keyboard Serial and sends them over the USB serial to your computer to be processed as 1 device that acts as a keyboard and mouse;  
 *(The reason I'm using 3 different boards is due to the fact that `ESP32-S3` boards have a single USB-C port that isn't also used for powering on the board (in this case the COM port))*  
 ### Display side  
-This is the side of the circuit that displays the data on the actual displays for the user to see, this side consists of the following elements:
+This is the side of the circuit that displays the data on the actual displays for the user to see, this side consists of the following elements:  
 **Main board:** This board contains the main code used to count inputs, which is done by reading the serial with the mouse and keyboard inputs and also process the output for the LCD displays;  
 *(This is done on a different board than our 3rd `ESP32-S3` board to minimize delay between keyboard and mouse inputs being pressed and when they actually get to the computer)*  
 **LCD Displays:** A collection of displays of different sized all used to display a different part of your stats: 3x `1602LCD` ; 1x `1604LCD` ; 1x `LCD12864`;  
