@@ -1,0 +1,203 @@
+using KC_Setup.Classes;
+using KC_Setup.Controls;
+using System.Windows.Forms;
+using static KC_Setup.RenameForm;
+using static System.ComponentModel.Design.ObjectSelectorEditor;
+
+namespace KC_Setup
+{
+    public partial class Form1 : AdvancedForm
+    {
+        
+        public List<string> menuStripOptions = new List<string> { "File", "Edit", "Window", "Preferences", "Theme", "Help" };
+
+        public List<CR_ToolStrip.OptionData> File_toolStripOptions;
+        public List<CR_ToolStrip.OptionData> Edit_toolStripOptions;
+        public List<CR_ToolStrip.OptionData> Theme_toolStripOptions;
+        /**/ public List<CR_ToolStrip.OptionData> Theme_Themes_toolStripOptions;
+        /*    */ public List<CR_ToolStrip.OptionData> Theme_Custom_toolStripOptions;
+
+        public void ManageMenuStripActions() {
+            File_toolStripOptions = new List<CR_ToolStrip.OptionData> {
+                new CR_ToolStrip.OptionData("Exit", ExitApp, CR_ToolStrip.Option.OptionType.Normal)
+            };
+
+            Edit_toolStripOptions = new List<CR_ToolStrip.OptionData> {
+                new CR_ToolStrip.OptionData("Undo", null, CR_ToolStrip.Option.OptionType.Normal, CR_ToolStrip.Option.Moddifiers.Ctrl, Keys.Z),
+                new CR_ToolStrip.OptionData("Redo", null, CR_ToolStrip.Option.OptionType.Expand, CR_ToolStrip.Option.Moddifiers.Ctrl, Keys.Y)
+            };
+
+            Theme_toolStripOptions = new List<CR_ToolStrip.OptionData> {
+                new CR_ToolStrip.OptionData("Mode: Dark", ChangeThemeMode, CR_ToolStrip.Option.OptionType.Normal, CR_ToolStrip.Option.Moddifiers.CtrlShift, Keys.T),
+                new CR_ToolStrip.OptionData("Themes", null, CR_ToolStrip.Option.OptionType.Expand)
+            };
+
+            GenerateCustomSkinNames_ToolStrip();
+        }
+
+        public void GenerateCustomSkinNames_ToolStrip() {
+            Theme_Themes_toolStripOptions = new List<CR_ToolStrip.OptionData>();
+
+            // Generate all avaliable Color presets into the toolStrip
+            int selectedIndex = Theme.currentSelectedPreset;
+            for (int i = 0; i < Theme.ColorPresets.Count; i++) {
+                bool selected = (i == selectedIndex);
+                CR_ToolStrip.Option.OptionType selectedType = (selected) ? CR_ToolStrip.Option.OptionType.CheckboxChecked : CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
+                string presetName = Theme.ColorPresets[i].name;
+                int def_i = i;
+                Theme_Themes_toolStripOptions.Add(new CR_ToolStrip.OptionData(presetName, () => { ChangeThemeNumber(def_i); }, selectedType));
+            }
+
+            // Add the final expand option going to the custom preset
+            Theme_Themes_toolStripOptions.Add(new CR_ToolStrip.OptionData("Custom", null, CR_ToolStrip.Option.OptionType.Expand));
+
+            // Define the custom color preset settings & give the preset it's name / checked status
+            bool customSelected = (selectedIndex == -1);
+            CR_ToolStrip.Option.OptionType customSelectedType = (customSelected) ? CR_ToolStrip.Option.OptionType.CheckboxChecked : CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
+
+            Theme_Custom_toolStripOptions = new List<CR_ToolStrip.OptionData> {
+                new CR_ToolStrip.OptionData(Theme.selectedCustom.name, RenameCustomPreset, customSelectedType),
+                new CR_ToolStrip.OptionData("Set Color Scheme", SetColorScheme_CustomPreset , CR_ToolStrip.Option.OptionType.Normal),
+                new CR_ToolStrip.OptionData("Add As Template", null, CR_ToolStrip.Option.OptionType.Normal),
+                new CR_ToolStrip.OptionData("Remove Template", null, CR_ToolStrip.Option.OptionType.Disabled),
+            };
+        }
+
+        public static class Objects_Form1 {
+            public static CR_MenuStrip menuStrip;
+            public static CR_FormButtons formButtons;
+        }
+        
+        public Form1() {
+            InitializeComponent();
+
+            Application.AddMessageFilter(new InputMessageFilter(this));
+
+            InitialFormSetup();
+        }
+
+        public void InitialFormSetup() {
+            ManageMenuStripActions();
+            InitializeObjects();
+        }
+
+        public void InitializeObjects() {
+            Objects_Form1.menuStrip = new CR_MenuStrip(this);
+            Controls.Add(Objects_Form1.menuStrip); 
+            InitializeMenuStrip();
+
+            Objects_Form1.formButtons = new CR_FormButtons();
+            Controls.Add(Objects_Form1.formButtons);
+            InitializeFormButtons();
+        }
+
+        public void InitializeMenuStrip() {
+            var obj = Objects_Form1.menuStrip;
+
+            Point position = new Point(Resources.Titles.Title.Width + 1, 1); // Start after the LCD Key Counter logo
+            obj.Location = position;
+
+            Size size = new Size(Width - Resources.Titles.Title.Width - 2, 21); // Start after the LCD Key Counter logo
+            obj.Size = size;
+
+            // Assign all values
+            obj.ChangeOptions(menuStripOptions);
+
+            obj.options[0].openToolStrip.ChangeOptions(File_toolStripOptions);
+            obj.options[1].openToolStrip.ChangeOptions(Edit_toolStripOptions);
+            obj.options[4].openToolStrip.ChangeOptions(Theme_toolStripOptions);
+            /**/ obj.options[4].openToolStrip.options[1].expandSections = Theme_Themes_toolStripOptions;
+            /**/ obj.options[4].openToolStrip.options[1].InitExpansionSection(false);
+            /*    */ obj.options[4].openToolStrip.options[1].expandSection.options[5].expandSections = Theme_Custom_toolStripOptions;
+
+            obj.Invalidate();
+        }
+
+        public void InitializeFormButtons() {
+            var obj = Objects_Form1.formButtons;
+            obj.BringToFront();
+
+            int WidthSize = 80;
+
+            Point position = new Point(Width - WidthSize - 1, 1); // Top right corner
+            obj.Location = position;
+
+            Size size = new Size(WidthSize, 31);
+            obj.Size = size;
+
+            obj.InitializeButtons();
+
+            obj.Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e) {
+            base.OnPaint(e);
+            Theme.DrawFormBorder(e, this, Resources.Titles.Title);
+        }
+
+        protected override void OnResize(EventArgs e) {
+            base.OnResize(e);
+
+            // Fade window in if minimized & faded out
+            if(Opacity <= 0 && WindowState == FormWindowState.Normal) {
+                WindowManager.RefocusWindow(this);
+            }
+        }
+
+        public void ExitApp() {
+            WindowManager.CloseWindow(this);
+        }
+
+        public void ChangeThemeMode() {
+            Theme.ColorScheme.Mode mode = Theme.ColorScheme.themeMode;
+            switch(mode) {
+                case Theme.ColorScheme.Mode.Dark: Theme.ChangeThemeMode(Theme.ColorScheme.Mode.Light);
+                    Objects_Form1.menuStrip.options[4].openToolStrip.options[0].Content = "Mode: Light";
+                    break;
+                case Theme.ColorScheme.Mode.Light: Theme.ChangeThemeMode(Theme.ColorScheme.Mode.Dark);
+                    Objects_Form1.menuStrip.options[4].openToolStrip.options[0].Content = "Mode: Dark";
+                    break;
+            }
+        }
+
+        public void ChangeThemeNumber(int index) {
+            Theme.ChangeThemeIndex(index);
+            int startIndex = 0; // Index number from where the themes start to be listed
+            int startNumber = index + startIndex;
+            int limitIndex = Theme.ColorPresets.Count + startIndex;
+            for(int i = startIndex; i < limitIndex; i++) {
+                if(startNumber == i) {
+                    Objects_Form1.menuStrip.options[4].openToolStrip.options[1].expandSection.options[i].type = CR_ToolStrip.Option.OptionType.CheckboxChecked;
+                } else {
+                    Objects_Form1.menuStrip.options[4].openToolStrip.options[1].expandSection.options[i].type = CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
+                }
+            }
+
+            // This code may be executed before the custom preset chunk of toolStrip is generated
+            var obj = Objects_Form1.menuStrip?.options[4].openToolStrip.options[1].expandSection.options[5].expandSection;
+            if (obj == null) return;
+
+            if (index != -1) // Current custom color scheme preset
+                obj.options[0].type = CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
+        }
+
+        public void RenameCustomPreset() {
+            bool checkedBox = Objects_Form1.menuStrip.options[4].openToolStrip.options[1].expandSection.options[5].expandSection.options[0].type == CR_ToolStrip.Option.OptionType.CheckboxChecked;
+            if (checkedBox) {
+                Theme.ChangeCustomPresetName(OnCustomNameRecieve);
+            } else {
+                ChangeThemeNumber(-1);
+                Objects_Form1.menuStrip.options[4].openToolStrip.options[1].expandSection.options[5].expandSection.options[0].type = CR_ToolStrip.Option.OptionType.CheckboxChecked;
+            }
+        }
+
+        public void OnCustomNameRecieve(string recieved) {
+            Objects_Form1.menuStrip.options[4].openToolStrip.options[1].expandSection.options[5].expandSection.options[0].Content = recieved;
+            Theme.selectedCustom.name = recieved;
+        }
+
+        public void SetColorScheme_CustomPreset() {
+            WindowManager.OpenColorSchemeForm(Theme.selectedCustom.name);
+        }
+    }
+}
