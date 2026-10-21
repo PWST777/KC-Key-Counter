@@ -9,6 +9,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static KC_Setup.Classes.CursorManage;
 using static KC_Setup.Classes.Theme.ColorScheme;
 
 namespace KC_Setup.Classes
@@ -151,15 +152,39 @@ namespace KC_Setup.Classes
             PushToMainSave(SaveDataPushType.Theme_LightMode);
         }
 
-        public static void InvalidateGraphic() {
-            foreach(Form form in Application.OpenForms) {
+        public enum ExtraInvalidationActions {
+            None = 0,
+            ScaleUI = 1
+        }
+
+        public static void InvalidateGraphic(ExtraInvalidationActions action = ExtraInvalidationActions.None) {
+            // Define actions
+            bool rescaleDPI = (action == ExtraInvalidationActions.ScaleUI);
+
+            // Regenerate all cursor renders
+            CursorManage.RegenMouseRender();
+
+            // Invalidate all forms and controls
+            foreach (AdvancedForm form in Application.OpenForms) {
                 form.Invalidate();
                 form.BackColor = ColorScheme.BackColor;
-                foreach (Control control in form.Controls) {
+
+                // Update screen DPI
+                if (rescaleDPI) form.UpdateDPIScale();
+
+                // Update form cursor
+                CursorManage.ChangeMouse(CursorStates.Default, form);
+
+                foreach (CR_Control control in form.Controls) {
                     control.Invalidate();
+
+                    // Update screen DPI
+                    if (rescaleDPI) control.UpdateDPIScale();
                 }
             }
         }
+
+        //public static void 
 
         public static void DrawFormBorder(PaintEventArgs e, Form form, Image? cornerLogo, float sizeCoef = 1f) {
             Graphics g = e.Graphics;

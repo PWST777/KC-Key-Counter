@@ -133,5 +133,7 @@ namespace KC_Setup.Classes
             CustomColorSchemeSelect csform = new CustomColorSchemeSelect(startName);
             csform.Show();
         }
+
+        // TODO: MAKE THE WINDOWMANAGER BE ABLE TO REFOCUS A FORM
     }
 }

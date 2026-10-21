@@ -1,12 +1,30 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
+using static KC_Setup.Classes.CursorManage;
 
 namespace KC_Setup.Classes
 {
     public class AdvancedForm : Form {
+
+        [DefaultValue(0)]
+        public Size CR_Size
+        {
+            get { return _cr_Size; }
+            set { _cr_Size = value; SetScale(); }
+        } // Original unscaled size
+        Size _cr_Size;
+
+        public float DPIScale = 1f;
+
+        public void SetScale() {
+            Size = CR_Size;
+        }
+
         public AdvancedForm() {
             DoubleBuffered = true;
 
@@ -18,6 +36,14 @@ namespace KC_Setup.Classes
             Opacity = 0;
             WindowManager.RefocusWindow(this);
             WindowManager.AttachFocusEvent(this);
+
+            CursorManage.ChangeMouse(CursorStates.Default, this);
+        }
+
+        public void UpdateDPIScale() {
+            DPIScale = Theme.UIScale;
+            Size = new Size((int)(CR_Size.Width * DPIScale), (int)(CR_Size.Height * DPIScale));
+            MessageBox.Show(CR_Size.ToString + "|" + Size.ToString());
         }
     }
 }
