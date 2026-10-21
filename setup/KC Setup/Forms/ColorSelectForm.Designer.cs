@@ -34,7 +34,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(372, 315);
+            CR_Size = new Size(372, 315);
             Name = "ColorSelectForm";
             Text = "ColorSelectForm";
             ResumeLayout(false);

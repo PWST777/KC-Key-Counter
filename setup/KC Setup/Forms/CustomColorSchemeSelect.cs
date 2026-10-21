@@ -188,10 +188,10 @@ namespace KC_Setup.Forms
             var obj = Objects_CustomColorSchemeSelect.menuStrip;
 
             Point position = new Point(TitleBounds.Width + 2, 1); // Start after the LCD Key Counter logo
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(Width - TitleBounds.Width - 3, 21); // Start after the LCD Key Counter logo
-            obj.Size = size;
+            obj.CR_Size = size;
 
             // Assign all values
             obj.ChangeOptions(toolStripHeaders);
@@ -208,10 +208,10 @@ namespace KC_Setup.Forms
             int WidthSize = 40;
 
             Point position = new Point(Width - WidthSize - 1, 1); // Top right corner
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(WidthSize, 31);
-            obj.Size = size;
+            obj.CR_Size = size;
             obj.buttonTypes = CR_FormButtons.ButtonTypes.Close;
 
             obj.InitializeButtons();
@@ -224,10 +224,10 @@ namespace KC_Setup.Forms
             obj.BringToFront();
 
             Point position = new Point(Width - 75, 36); // Bottom-right corner before the 2nd button
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(34, 34);
-            obj.Size = size;
+            obj.CR_Size = size;
             obj.type = CR_Button.ButtonType.Image;
             obj.image = Resources.Icons.ConfirmIcon;
             obj.tintedColor = true;
@@ -242,10 +242,10 @@ namespace KC_Setup.Forms
             obj.BringToFront();
 
             Point position = new Point(Width - 38, 36); // Bottom-right corner before the 2nd button
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(34, 34);
-            obj.Size = size;
+            obj.CR_Size = size;
             obj.type = CR_Button.ButtonType.Image;
             obj.image = Resources.Icons.CancelIcon;
             obj.tintedColor = true;
@@ -260,10 +260,10 @@ namespace KC_Setup.Forms
             obj.BringToFront();
 
             Point position = new Point(TitleBounds.Width + 5, 36);
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(Width - TitleBounds.Width - 83, 34);
-            obj.Size = size;
+            obj.CR_Size = size;
 
             obj.placeholder = "Enter name...";
 
@@ -279,10 +279,10 @@ namespace KC_Setup.Forms
             obj.BringToFront();
 
             Point position = new Point(TitleBounds.Width + 5, 73);
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(Width - TitleBounds.Width - 10, Height - 78);
-            obj.Size = size;
+            obj.CR_Size = size;
 
             PointF[] linePoints = new PointF[] { 
                 new PointF(54, 25), 
@@ -314,16 +314,16 @@ namespace KC_Setup.Forms
             text4.BringToFront();
 
             Point position_text1 = new Point(TitleBounds.Width + size.Width / 2 - 18, 85);
-            text1.Location = position_text1;
+            text1.CR_Location = position_text1;
 
             Point position_text2 = new Point(TitleBounds.Width + size.Width / 2 - 16, Height - 35);
-            text2.Location = position_text2;
+            text2.CR_Location = position_text2;
 
             Point position_text3 = new Point(TitleBounds.Width + 20, 64 + (size.Height / 2));
-            text3.Location = position_text3;
+            text3.CR_Location = position_text3;
 
             Point position_text4 = new Point(TitleBounds.Width + size.Width - 50, 64 + (size.Height / 2));
-            text4.Location = position_text4;
+            text4.CR_Location = position_text4;
 
             text1.Invalidate();
             text2.Invalidate();
@@ -367,14 +367,14 @@ namespace KC_Setup.Forms
             var obj_dummy2 = Objects_CustomColorSchemeSelect.dummyLight;
 
             Point position3 = new Point(5, 18);
-            obj_dummy.Location = position3;
-            obj_dummy2.Location = position3;
+            obj_dummy.CR_Location = position3;
+            obj_dummy2.CR_Location = position3;
 
             Size objSize = new Size(obj.Width - 10, obj.Height - 23);
-            obj_dummy.Size = objSize;
+            obj_dummy.CR_Size = objSize;
 
             Size obj2Size = new Size(obj2.Width - 10, obj2.Height - 23);
-            obj_dummy2.Size = obj2Size;
+            obj_dummy2.CR_Size = obj2Size;
 
             obj_dummy.backColor = d_backColor;
             obj_dummy.foreColor = d_foreColor;
@@ -395,22 +395,22 @@ namespace KC_Setup.Forms
             obj4.BringToFront();
 
             Point position = new Point(TitleBounds.Width + 5, 73);
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Point position2 = new Point(TitleBounds.Width + 5, Height - 54);
-            obj2.Location = position2;
+            obj2.CR_Location = position2;
 
             Point position3 = new Point(Width - 54, 73);
-            obj3.Location = position3;
+            obj3.CR_Location = position3;
 
             Point position4 = new Point(Width - 54, Height - 54);
-            obj4.Location = position4;
+            obj4.CR_Location = position4;
 
             Size size = new Size(50, 50);
-            obj.Size = size;
-            obj2.Size = size;
-            obj3.Size = size;
-            obj4.Size = size;
+            obj.CR_Size = size;
+            obj2.CR_Size = size;
+            obj3.CR_Size = size;
+            obj4.CR_Size = size;
 
             obj.objectColor = d_backColor;
             obj2.objectColor = d_foreColor;

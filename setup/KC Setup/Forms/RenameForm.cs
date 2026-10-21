@@ -91,10 +91,10 @@ namespace KC_Setup
             var obj = Objects_RenameForm.menuStrip;
 
             Point position = new Point(TitleBounds.Width + 2, 1); // Start after the LCD Key Counter logo
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(Width - TitleBounds.Width - 3, 21); // Start after the LCD Key Counter logo
-            obj.Size = size;
+            obj.CR_Size = size;
 
             // Assign all values
             obj.ChangeOptions(toolStripHeaders);
@@ -109,10 +109,11 @@ namespace KC_Setup
             obj.BringToFront();
 
             Point position = new Point(TitleBounds.Width + 4, 24);
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(44, 44);
-            obj.Size = size;
+            obj.CR_Size = size;
+
             obj.type = CR_Button.ButtonType.Image;
             obj.image = Resources.Icons.ConfirmIcon;
             obj.tintedColor = true;
@@ -127,10 +128,10 @@ namespace KC_Setup
             obj.BringToFront();
 
             Point position = new Point(TitleBounds.Width + 50, 24);
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(44, 44);
-            obj.Size = size;
+            obj.CR_Size = size;
             obj.type = CR_Button.ButtonType.Image;
             obj.image = Resources.Icons.CancelIcon;
             obj.tintedColor = true;
@@ -145,10 +146,10 @@ namespace KC_Setup
             obj.BringToFront();
 
             Point position = new Point(3, 70);
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(Width - 6, 32);
-            obj.Size = size;
+            obj.CR_Size = size;
 
             obj.contentAlignment = ContentAlignment.MiddleLeft;
 

@@ -95,10 +95,10 @@ namespace KC_Setup
             var obj = Objects_Form1.menuStrip;
 
             Point position = new Point(Resources.Titles.Title.Width + 1, 1); // Start after the LCD Key Counter logo
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(Width - Resources.Titles.Title.Width - 2, 21); // Start after the LCD Key Counter logo
-            obj.Size = size;
+            obj.CR_Size = size;
 
             // Assign all values
             obj.ChangeOptions(menuStripOptions);
@@ -120,10 +120,10 @@ namespace KC_Setup
             int WidthSize = 80;
 
             Point position = new Point(Width - WidthSize - 1, 1); // Top right corner
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(WidthSize, 31);
-            obj.Size = size;
+            obj.CR_Size = size;
 
             obj.InitializeButtons();
 
@@ -145,7 +145,10 @@ namespace KC_Setup
         }
 
         public void ExitApp() {
-            WindowManager.CloseWindow(this);
+            Theme.UIScale = 1.25f;
+            Theme.InvalidateGraphic(Theme.ExtraInvalidationActions.ScaleUI);
+
+            //WindowManager.CloseWindow(this);
         }
 
         public void ChangeThemeMode() {

@@ -236,10 +236,10 @@ namespace KC_Setup
             var obj = Objects_ColorSelectForm.menuStrip;
 
             Point position = new Point(TitleBounds.Width + 2, 1); // Start after the LCD Key Counter logo
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(Width - TitleBounds.Width - 3, 21); // Start after the LCD Key Counter logo
-            obj.Size = size;
+            obj.CR_Size = size;
 
             // Assign all values
             obj.ChangeOptions(toolStripHeaders);
@@ -257,10 +257,10 @@ namespace KC_Setup
             int WidthSize = 40;
 
             Point position = new Point(Width - WidthSize - 1, 1); // Top right corner
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(WidthSize, 31);
-            obj.Size = size;
+            obj.CR_Size = size;
             obj.buttonTypes = CR_FormButtons.ButtonTypes.Close;
 
             obj.InitializeButtons();
@@ -273,10 +273,10 @@ namespace KC_Setup
             obj.BringToFront();
 
             Point position = new Point(5, TitleBounds.Height + 35);
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(TitleBounds.Width - 10, TitleBounds.Width - 10);
-            obj.Size = size;
+            obj.CR_Size = size;
 
             obj.selectedColor = startColor;
 
@@ -290,10 +290,10 @@ namespace KC_Setup
             obj.BringToFront();
 
             Point position = new Point(6, TitleBounds.Height + 7);
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(TitleBounds.Width - 10, 28);
-            obj.Size = size;
+            obj.CR_Size = size;
 
             obj.colors = new Color[3] { Color.Black, startColor, Color.White };
             obj.points = new float[3] { 0f, 0.5f, 1f };
@@ -309,10 +309,10 @@ namespace KC_Setup
             obj.BringToFront();
 
             Point position = new Point(TitleBounds.Width + 5, 26);
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(Width - TitleBounds.Width - 49, 26);
-            obj.Size = size;
+            obj.CR_Size = size;
 
             obj.placeholder = "######";
             obj.contentAlignment = ContentAlignment.MiddleCenter;
@@ -327,7 +327,7 @@ namespace KC_Setup
             obj.BringToFront();
 
             Point position = new Point(Width - 43, 34);
-            obj.Location = position;
+            obj.CR_Location = position;
 
             obj.Invalidate();
         }
@@ -339,10 +339,10 @@ namespace KC_Setup
             objHSL.BringToFront();
 
             Point positionRGB = new Point(TitleBounds.Width + 5, 55);
-            objRGB.Location = positionRGB;
+            objRGB.CR_Location = positionRGB;
 
             Point positionHSL = new Point(TitleBounds.Width + 5, 161);
-            objHSL.Location = positionHSL;
+            objHSL.CR_Location = positionHSL;
 
             objRGB.ChangeFont(Theme.Fonts.mainFont_8);
             objHSL.ChangeFont(Theme.Fonts.mainFont_8);
@@ -365,11 +365,11 @@ namespace KC_Setup
 
             SizeF textSize = Theme.MeasureString(rgbLabel.Content, rgbLabel.font);
 
-            int line1_startX = rgbLabel.Location.X + (int)textSize.Width + 3;
-            int line1_Y = rgbLabel.Location.Y + 5;
+            int line1_startX = rgbLabel.CR_Location.X + (int)textSize.Width + 3;
+            int line1_Y = rgbLabel.CR_Location.Y + 5;
 
             Point line1_pos = new Point(line1_startX, line1_Y);
-            obj1.Location = line1_pos;
+            obj1.CR_Location = line1_pos;
 
             int lineLength = (Width - 7) - line1_startX;
 
@@ -382,11 +382,11 @@ namespace KC_Setup
 
             SizeF textSize2 = Theme.MeasureString(hslLabel.Content, hslLabel.font);
 
-            int line2_startX = hslLabel.Location.X + (int)textSize2.Width + 3;
-            int line2_Y = hslLabel.Location.Y + 5;
+            int line2_startX = hslLabel.CR_Location.X + (int)textSize2.Width + 3;
+            int line2_Y = hslLabel.CR_Location.Y + 5;
 
             Point line2_pos = new Point(line2_startX, line2_Y);
-            obj2.Location = line2_pos;
+            obj2.CR_Location = line2_pos;
 
             int lineLength2 = (Width - 7) - line2_startX;
 
@@ -395,11 +395,11 @@ namespace KC_Setup
 
 
             // Location + Points for the 3rd Line
-            int line3_startX = rgbLabel.Location.X;
+            int line3_startX = rgbLabel.CR_Location.X;
             int line3_Y = 267; // Below the last slider by 5px
 
             Point line3_pos = new Point(line3_startX, line3_Y);
-            obj3.Location = line3_pos;
+            obj3.CR_Location = line3_pos;
 
             int lineLength3 = (Width - 7) - line3_startX;
 
@@ -432,30 +432,30 @@ namespace KC_Setup
             objL.BringToFront();
 
             Point positionR = new Point(TitleBounds.Width + 5, 71);
-            objR.Location = positionR;
+            objR.CR_Location = positionR;
 
             Point positionG = new Point(TitleBounds.Width + 5, 101);
-            objG.Location = positionG;
+            objG.CR_Location = positionG;
 
             Point positionB = new Point(TitleBounds.Width + 5, 131);
-            objB.Location = positionB;
+            objB.CR_Location = positionB;
 
             Point positionH = new Point(TitleBounds.Width + 5, 176);
-            objH.Location = positionH;
+            objH.CR_Location = positionH;
 
             Point positionS = new Point(TitleBounds.Width + 5, 206);
-            objS.Location = positionS;
+            objS.CR_Location = positionS;
 
             Point positionL = new Point(TitleBounds.Width + 5, 236);
-            objL.Location = positionL;
+            objL.CR_Location = positionL;
 
             Size size = new Size(46, 26);
-            objR.Size = size;
-            objG.Size = size;
-            objB.Size = size;
-            objH.Size = size;
-            objS.Size = size;
-            objL.Size = size;
+            objR.CR_Size = size;
+            objG.CR_Size = size;
+            objB.CR_Size = size;
+            objH.CR_Size = size;
+            objS.CR_Size = size;
+            objL.CR_Size = size;
 
             objR.characterLimit = 3;
             objG.characterLimit = 3;
@@ -509,30 +509,30 @@ namespace KC_Setup
             objL.BringToFront();
 
             Point positionR = new Point(TitleBounds.Width + 55, 71);
-            objR.Location = positionR;
+            objR.CR_Location = positionR;
 
             Point positionG = new Point(TitleBounds.Width + 55, 101);
-            objG.Location = positionG;
+            objG.CR_Location = positionG;
 
             Point positionB = new Point(TitleBounds.Width + 55, 131);
-            objB.Location = positionB;
+            objB.CR_Location = positionB;
 
             Point positionH = new Point(TitleBounds.Width + 55, 176);
-            objH.Location = positionH;
+            objH.CR_Location = positionH;
 
             Point positionS = new Point(TitleBounds.Width + 55, 206);
-            objS.Location = positionS;
+            objS.CR_Location = positionS;
 
             Point positionL = new Point(TitleBounds.Width + 55, 236);
-            objL.Location = positionL;
+            objL.CR_Location = positionL;
 
             Size size = new Size(Width - TitleBounds.Width - 60, 26);
-            objR.Size = size;
-            objG.Size = size;
-            objB.Size = size;
-            objH.Size = size;
-            objS.Size = size;
-            objL.Size = size;
+            objR.CR_Size = size;
+            objG.CR_Size = size;
+            objB.CR_Size = size;
+            objH.CR_Size = size;
+            objS.CR_Size = size;
+            objL.CR_Size = size;
 
             objR.colors = new Color[2] { Color.Black, Color.Red };
             objG.colors = new Color[2] { Color.Black, Color.Lime };
@@ -580,10 +580,10 @@ namespace KC_Setup
             obj.BringToFront();
 
             Point position = new Point(TitleBounds.Width + 5, Height - 40);
-            obj.Location = position;
+            obj.CR_Location = position;
             int horizontalScale = Width - TitleBounds.Width - 87;
             Size size = new Size(horizontalScale, 36);
-            obj.Size = size;
+            obj.CR_Size = size;
 
             obj.mode = CR_ColorBox.DisplayMode.Two_Colors_Horizontal;
 
@@ -597,10 +597,10 @@ namespace KC_Setup
             obj.BringToFront();
 
             Point position = new Point(Width - 79, Height - 40);
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(36, 36);
-            obj.Size = size;
+            obj.CR_Size = size;
             obj.type = CR_Button.ButtonType.Image;
             obj.image = Resources.Icons.ConfirmIcon;
             obj.tintedColor = true;
@@ -615,10 +615,10 @@ namespace KC_Setup
             obj.BringToFront();
 
             Point position = new Point(Width - 40, Height - 40);
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Size size = new Size(36, 36);
-            obj.Size = size;
+            obj.CR_Size = size;
             obj.type = CR_Button.ButtonType.Image;
             obj.image = Resources.Icons.CancelIcon;
             obj.tintedColor = true;

@@ -34,7 +34,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(910, 550);
+            CR_Size = new Size(910, 550);
             Name = "Form1";
             Text = "KC Setup";
             ResumeLayout(false);
