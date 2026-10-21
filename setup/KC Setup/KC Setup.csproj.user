@@ -1,0 +1,62 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Compile Update="Classes\AdvancedForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Classes\CR_Control.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Controls\CR_ColorButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Controls\CR_DummyObject.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Controls\CR_Panel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Forms\ColorSelectForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Controls\CR_Button.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Controls\CR_ColorBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Controls\CR_ColorWheel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Controls\CR_FormButtons.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Controls\CR_Label.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Controls\CR_Line.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Controls\CR_MenuStrip.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Controls\CR_Slider.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Controls\CR_TextBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Controls\CR_ToolStrip.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Forms\CustomColorSchemeSelect.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\Form1.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\RenameForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+  </ItemGroup>
+</Project>
