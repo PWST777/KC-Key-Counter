@@ -145,7 +145,7 @@ namespace KC_Setup
         }
 
         public void ExitApp() {
-            Theme.UIScale = 1.25f;
+            Theme.UIScale = 1.5f;
             Theme.InvalidateGraphic(Theme.ExtraInvalidationActions.ScaleUI);
 
             //WindowManager.CloseWindow(this);

@@ -278,7 +278,7 @@ namespace KC_Setup.Forms
 
             obj.BringToFront();
 
-            Point position = new Point(TitleBounds.Width + 5, 73);
+            Point position = new Point(TitleBounds.Width + 4, 73);
             obj.CR_Location = position;
 
             Size size = new Size(Width - TitleBounds.Width - 10, Height - 78);
@@ -298,7 +298,7 @@ namespace KC_Setup.Forms
                 new PointF(size.Width - 54, size.Height - 25),
                 new PointF(54, 25)
             };
-            obj.points = linePoints;
+            obj.ChangePoints(linePoints);
 
             obj.Invalidate();
 
