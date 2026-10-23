@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace KC_Setup.Controls
 {
-    public class CR_ColorBox : Control {
+    public class CR_ColorBox : CR_Control {
 
         public Rectangle area1;
         public Rectangle? area2;
@@ -37,13 +37,14 @@ namespace KC_Setup.Controls
 
         public CR_ColorBox() {
             DoubleBuffered = true;
+            onDPIChanged += RecalculateRectangleArea;
         }
 
         public void SetColors(Color _color1, Color? _color2) {
             color1 = _color1; color2 = _color2 ??= _color2;
         }
 
-        public void RecalculateRectangleArea() {
+        public void RecalculateRectangleArea(float DPI = 1f) {
             switch(mode) {
                 case DisplayMode.SingleColor: area1 = new Rectangle(0, 0, Width, Height); area2 = null; break;
                 case DisplayMode.Two_Colors_Vertical: { // 2 Colors on top of each other vertically

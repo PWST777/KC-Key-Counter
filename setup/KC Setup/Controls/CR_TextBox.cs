@@ -14,7 +14,7 @@ using static KC_Setup.Controls.CR_Button;
 
 namespace KC_Setup.Controls
 {
-    public class CR_TextBox : Control {
+    public class CR_TextBox : CR_Control {
 
         bool mouseDown;
         public bool mouseOnElement;
@@ -73,14 +73,23 @@ namespace KC_Setup.Controls
 
         public Point lastAbsDrawPos = new Point(0, 0);
 
+        public float DPIScale = 1f;
+
         public CR_TextBox(string start) {
             text = start;
 
             DoubleBuffered = true;
             G_Input.mouseLeftDown += OnMouseDown;
 
+            onDPIChanged += OnDPIChanged;
+
             InitTimer();
             InitUndoHistory();
+        }
+
+        public void OnDPIChanged(float DPI = 1f) {
+            DPIScale = DPI;
+            Invalidate();
         }
 
         public void InitUndoHistory() {

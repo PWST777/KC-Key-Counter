@@ -7,15 +7,18 @@ using System.Threading.Tasks;
 
 namespace KC_Setup.Controls
 {
-    public class CR_Line : Control {
+    public class CR_Line : CR_Control {
 
         public Pen pen = Theme.Graphic.forePen;
         public float thickness = Theme.Graphic.forePen.Width;
 
         public PointF[] points = new PointF[1];
+        public PointF[] pointsDraw = new PointF[1];
         public bool connected;
 
         int offset = 0;
+
+        public float DPIScale = 1f;
 
         public CR_Line() {
             StartFunctions(); 
@@ -23,11 +26,13 @@ namespace KC_Setup.Controls
 
         public CR_Line(params PointF[] _points) {
             points = _points;
+            pointsDraw = _points;
             StartFunctions(); 
         }
 
         public void ChangePoints(params PointF[] _points) {
             points = _points;
+            pointsDraw = _points;
             CalculateBounds();
             Invalidate();
         }
@@ -42,6 +47,13 @@ namespace KC_Setup.Controls
         public void StartFunctions() {
             DoubleBuffered = true;
             Size = new Size(1, 1);
+
+            onDPIChanged += ChangeDPIScale;
+        }
+
+        public void ChangeDPIScale(float DPI = 1f) {
+            DPIScale = DPI;
+            CalculateBounds();
         }
 
         protected override void OnPaint(PaintEventArgs e) {
@@ -51,12 +63,12 @@ namespace KC_Setup.Controls
             if (points.Length < 2) return;
 
             if(connected) { // If connected draw points as a polygon
-                g.DrawPolygon(pen, points);
+                g.DrawPolygon(pen, pointsDraw);
             } else { // If not connected draw points as lines
                 try {
-                    g.DrawLines(pen, points);
+                    g.DrawLines(pen, pointsDraw);
                 } catch { // When the theme is changed, pen (being forePen) becomes invalid so this is the best backup system ig 3:
-                    g.DrawLines(Theme.Graphic.forePen, points);
+                    g.DrawLines(Theme.Graphic.forePen, pointsDraw);
                 }
             }
         }
@@ -67,23 +79,29 @@ namespace KC_Setup.Controls
             float maxX = 0;
             float maxY = 0;
 
-            for(int i = 0; i < points.Length; i++) {
+            Location = new Point(Location.X - offset, Location.Y - offset);
+
+            for (int i = 0; i < points.Length; i++) {
+                // Add DPI Scale
+                PointF current = new PointF(points[i].X * DPIScale, points[i].Y * DPIScale);
+
                 // Remove old offset
-                points[i].X -= offset;
-                points[i].Y -= offset;
-                Location = new Point(Location.X - offset, Location.Y - offset);
+                current.X -= offset;
+                current.Y -= offset;
 
                 // Offset all points so they don't get clipped by insuficient space
-                points[i].X += thickness;
-                points[i].Y += thickness;
+                current.X += thickness;
+                current.Y += thickness;
 
                 // Get max size neccesary
-                if (points[i].X > maxX) maxX = points[i].X;
-                if (points[i].Y > maxY) maxY = points[i].Y;
+                if (current.X > maxX) maxX = current.X;
+                if (current.Y > maxY) maxY = current.Y;
 
-                // Offset location
-                Location = new Point(Location.X + offset, Location.Y + offset);
+                pointsDraw[i] = current;
             }
+
+            // Offset location
+            Location = new Point(Location.X + offset, Location.Y + offset);
 
             // On next draw / bound calculation - remove the previous offset for the new one
             offset = (int)Math.Ceiling(thickness);

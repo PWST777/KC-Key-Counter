@@ -8,8 +8,7 @@ using KC_Setup.Classes;
 
 namespace KC_Setup.Controls
 {
-    public class CR_ColorButton : Control
-    {
+    public class CR_ColorButton : CR_Control {
 
         public bool mouseOnElement;
 

@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace KC_Setup.Controls
 {
-    public class CR_Label : Control {
+    public class CR_Label : CR_Control {
 
         string _content;
         public Action ContentChanged;
@@ -43,6 +43,8 @@ namespace KC_Setup.Controls
             Size = new Size(1, 1);
             ContentChanged += Invalidate;
             DoubleBuffered = true;
+
+            onDPIChanged += (v) => Invalidate();
         }
 
         public void ChangeFont(Font _font) {

@@ -9,8 +9,7 @@ using System.Threading.Tasks;
 
 namespace KC_Setup.Controls
 {
-    public class CR_MenuStrip : Control
-    {
+    public class CR_MenuStrip : CR_Control {
 
         // Variables uses to drag around the window on hold and drag on this object
         [DllImport("user32.dll")]
@@ -36,6 +35,8 @@ namespace KC_Setup.Controls
         public int spaceWidth = 0;
         public Padding padding = new Padding(1, 1, 1, 3);
 
+        public float DPIScale = 1f;
+
         public void ChangeOptions(List<string> optionList) {
             ClearOptions();
             foreach (string option in optionList) {
@@ -50,6 +51,7 @@ namespace KC_Setup.Controls
         public void AddOption(string content, int elementLength = 200) {
             Option option = new Option(this, content);
             option.OpenToolStripLength = elementLength;
+            option._DPIScale = DPIScale;
             option.OptionAdd();
             options.Add(option);
             option.InitOpenToolStrip();
@@ -58,11 +60,14 @@ namespace KC_Setup.Controls
         public class Option {
             public string Content;
             public Rectangle Area;
-            int startX;
+            public int startX;
             public int WidthArea;
             public PointF TextPosition;
             public CR_ToolStrip openToolStrip;
             public int OpenToolStripLength = 200;
+
+            public int ID_in_list;
+            public float _DPIScale = 1f;
 
             private readonly CR_MenuStrip parentRef;
 
@@ -74,22 +79,33 @@ namespace KC_Setup.Controls
             public void OptionAdd() {
                 foreach(Option option in parentRef.options) {
                     if (option != this) {
-                        startX += option.WidthArea + parentRef.spaceWidth;
+                        ID_in_list++; // Get index of the order of the elements
                     }
                 }
+                CalculateStartX();
                 CalculateArea();
+            }
+
+            public void CalculateStartX() {
+                startX = 0;
+                for (int i = 0; i < ID_in_list; i++) {
+                    startX += parentRef.options[i].WidthArea + parentRef.spaceWidth;
+                }
             }
 
             public void CalculateArea() {
                 using (Bitmap bmp = new Bitmap(1, 1)) {
                     using (Graphics g = Graphics.FromImage(bmp)) {
                         SizeF size = g.MeasureString(Content, Theme.Fonts.mainFont_10);
-                        int sWidth = (int)size.Width + 6; // Add 3px of padding on each side
+
+                        int xPadding = (int)(6 * _DPIScale) - 3;
+
+                        int sWidth = (int)size.Width + (xPadding * 2); // Add 3px of padding on each side
                         Area = new Rectangle(startX, 0, sWidth + startX, parentRef.Height);
                         WidthArea = sWidth;
                         SizeF size_padded = size;
                         size_padded.Height -= parentRef.padding.Top - parentRef.padding.Bottom; // Change height for text padding
-                        TextPosition = new PointF(4, (parentRef.Height - size_padded.Height + 1) / 2f); // 3px for padding (+1 for rounding)
+                        TextPosition = new PointF(xPadding + 1, (parentRef.Height - size_padded.Height + 1) / 2f); // 3px for padding (+1 for rounding)
                     }
                 }
             }
@@ -101,6 +117,15 @@ namespace KC_Setup.Controls
                 parentRef.controlForm.Controls.Add(openToolStrip);
                 openToolStrip.BringToFront();
 
+                CalculateExpandSectionParams();
+
+                openToolStrip.Visible = false;
+                openToolStrip.Enabled = false;
+            }
+
+            public void CalculateExpandSectionParams() {
+                if (openToolStrip == null) return;
+
                 int xPos = Area.X + parentRef.Location.X;
                 int yPos = Area.Y + Area.Height;
 
@@ -110,24 +135,39 @@ namespace KC_Setup.Controls
 
                 openToolStrip.Location = new Point(xPos, yPos);
 
-                openToolStrip.Size = new Size(OpenToolStripLength, 2);
+                // OpenToolStripLength with DPI scaling
+                int _OpenToolStripLength = (int)(OpenToolStripLength * _DPIScale);
+
+                openToolStrip.CR_Size = new Size(_OpenToolStripLength, openToolStrip.Size.Height);
 
                 openToolStrip.DestroyOnHide = false;
-
-                openToolStrip.Visible = false;
-                openToolStrip.Enabled = false;
             }
         }
 
         public CR_MenuStrip(Form parent) {
             controlForm = parent;
-            DoubleBuffered = true;
+            InitialFunctions();
         }
 
         public CR_MenuStrip(Form parent, List<string> optionList) {
             controlForm = parent;
-            DoubleBuffered = true;
+            InitialFunctions();
             ChangeOptions(optionList);
+        }
+
+        public void InitialFunctions() {
+            DoubleBuffered = true;
+
+            onDPIChanged += OnDPIChanged;
+        }
+
+        public void OnDPIChanged(float DPI = 1f) {
+            DPIScale = DPI;
+            foreach(Option op in options) {
+                op.CalculateStartX();
+                op.CalculateArea();
+                op.CalculateExpandSectionParams();
+            }
         }
 
         protected override void OnPaint(PaintEventArgs e) {

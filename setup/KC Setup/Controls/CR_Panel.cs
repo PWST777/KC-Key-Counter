@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace KC_Setup.Controls
 {
-    public class CR_Panel : Panel {
+    public class CR_Panel : CR_Control {
 
         public string label;
 

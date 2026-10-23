@@ -9,7 +9,7 @@ using KC_Setup.Classes;
 
 namespace KC_Setup.Controls
 {
-    public class CR_Button : Control
+    public class CR_Button : CR_Control
     {
 
         public bool mouseOnElement;

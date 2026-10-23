@@ -8,21 +8,29 @@ using System.Threading.Tasks;
 
 namespace KC_Setup.Controls
 {
-    public class CR_DummyObject : Control
-    {
+    public class CR_DummyObject : CR_Control {
 
         // This object is only used for the custom color preview, looks like a menuStrip but doesn't do anything :3
         
         public Color backColor;
         public Color foreColor;
 
+        public float DPIScale = 1f;
+
         public CR_DummyObject() {
             DoubleBuffered = true;
+        }
+
+        public void ChangeDPIScale(float scale) {
+            DPIScale = scale;
+            Invalidate();
         }
 
         protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
             Graphics g = e.Graphics;
+
+            int unitSize = (int)(21 * DPIScale);
 
             // Repeated use objects
             Pen forePen = new Pen(foreColor, 1f);
@@ -33,19 +41,19 @@ namespace KC_Setup.Controls
             LinearGradientBrush vertical_200 = new LinearGradientBrush(new PointF(0, 0), new PointF(0, 200), backColor, foreColor);
 
             // Top menu strip
-            Rectangle topBounds = new Rectangle(0, 0, Width, 21);
+            Rectangle topBounds = new Rectangle(0, 0, Width, unitSize);
             g.FillRectangle(horizontal_200, topBounds);
-            g.DrawLine(forePen, new Point(0, 21), new Point(Width, 21));
+            g.DrawLine(forePen, new Point(0, unitSize), new Point(Width, unitSize));
 
             // File Button
             int stringlen = TextRenderer.MeasureText("File", Theme.Fonts.mainFont_10).Width;
-            Rectangle container = new Rectangle(2, 2, stringlen + 2, 17);
+            Rectangle container = new Rectangle(2, 2, stringlen + 2, (unitSize - 4));
             g.FillRectangle(vertical_50, container);
             g.DrawRectangle(forePen, container);
             TextRenderer.DrawText(g, "File", Theme.Fonts.mainFont_10, new Point(3, 3), foreColor);
 
             // Tool strip body
-            Rectangle toolStripBounds = new Rectangle(0, 21, Width, Height);
+            Rectangle toolStripBounds = new Rectangle(0, unitSize, Width, Height);
             g.FillRectangle(vertical_200, toolStripBounds);
             g.DrawRectangle(forePen, toolStripBounds);
 
@@ -54,7 +62,7 @@ namespace KC_Setup.Controls
             int selectedOption = 1;
 
             for(int i = 0; i < options.Length; i++) {
-                Rectangle toolStripOption = new Rectangle(2, 23 + (21 * i), Width, 19);
+                Rectangle toolStripOption = new Rectangle(2, (unitSize + 2) + (unitSize * i), Width, 19);
                 bool selected = i == selectedOption;
 
                 g.FillRectangle(horizontal_200, toolStripOption);
@@ -66,7 +74,7 @@ namespace KC_Setup.Controls
                     g.DrawRectangle(forePen_35, toolStripOption);
                 }
 
-                TextRenderer.DrawText(g, options[i], Theme.Fonts.mainFont_10, new Point(4, 25 + (21 * i)), foreColor);
+                TextRenderer.DrawText(g, options[i], Theme.Fonts.mainFont_10, new Point(4, (unitSize + 4) + (unitSize * i)), foreColor);
             }
 
             // Dispose repeated use objects

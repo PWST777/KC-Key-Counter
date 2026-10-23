@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace KC_Setup.Controls
 {
-    public class CR_Slider : Control {
+    public class CR_Slider : CR_Control {
 
         bool mouseDown;
         public bool mouseOnElement;
@@ -24,6 +24,8 @@ namespace KC_Setup.Controls
         public int handleThickness = 3;
 
         public Point[] handlePoints = new Point[10];
+
+        public float DPIScale = 1f;
 
         public Action<float> onSliderPositioned;
         public Action<float> onSliderMove;
@@ -44,6 +46,13 @@ namespace KC_Setup.Controls
 
         public CR_Slider() {
             DoubleBuffered = true;
+
+            onDPIChanged += OnDPIChanged;
+        }
+
+        public void OnDPIChanged(float DPI = 1f) {
+            DPIScale = DPI;
+            GetHandle();
         }
 
         protected override void OnPaint(PaintEventArgs e) {
@@ -78,14 +87,17 @@ namespace KC_Setup.Controls
             Point mousePos = GetMousePosition();
             bool horizontal = orientation == Orientation.Horizontal;
 
-            int minPosition = handleSize / 2;
-            int maxPosition = (horizontal ? Width : Height) - handleSize / 2;
+            // Handle size scaled with DPI
+            int _handleSize = (int)(handleSize * DPIScale);
+
+            int minPosition = _handleSize / 2;
+            int maxPosition = (horizontal ? Width : Height) - _handleSize / 2;
             int totalSpace = maxPosition - minPosition;
 
             // Get position based on orientation
             int absoultePosition;
             if (getMousePosition) { absoultePosition = horizontal ? mousePos.X : mousePos.Y; }
-            else { absoultePosition = (int)(handlePosition * (totalSpace + handleSize)); }
+            else { absoultePosition = (int)(handlePosition * (totalSpace + _handleSize)); }
 
             // Clamp
             if (absoultePosition < minPosition) absoultePosition = minPosition;
@@ -95,8 +107,8 @@ namespace KC_Setup.Controls
             Point handle_cornerPosition;
             Size handle_size;
 
-            if (horizontal) { handle_cornerPosition = new Point(absoultePosition - handleSize / 2, 0); handle_size = new Size(handleSize, Height); }
-            else { handle_cornerPosition = new Point(0, absoultePosition - handleSize / 2); handle_size = new Size(Width, handleSize); }
+            if (horizontal) { handle_cornerPosition = new Point(absoultePosition - _handleSize / 2, 0); handle_size = new Size(_handleSize, Height); }
+            else { handle_cornerPosition = new Point(0, absoultePosition - _handleSize / 2); handle_size = new Size(Width, _handleSize); }
 
             // Outer points
             handlePoints[0] = handle_cornerPosition; // Top left
@@ -105,12 +117,15 @@ namespace KC_Setup.Controls
             handlePoints[3] = new Point(handle_cornerPosition.X, handle_cornerPosition.Y + handle_size.Height - 1); // Bottom left
             handlePoints[4] = handle_cornerPosition; // Top left (again)
 
+            // Handle thickness scaled with DPI
+            int _handleThickness = (int)(handleThickness * (DPIScale + 0.17f));
+
             // Inner points
-            handlePoints[5] = new Point(handle_cornerPosition.X + handleThickness, handle_cornerPosition.Y + handleThickness); // Top left
-            handlePoints[6] = new Point(handle_cornerPosition.X + handle_size.Width - handleThickness - 1, handle_cornerPosition.Y + handleThickness); // Top right
-            handlePoints[7] = new Point(handle_cornerPosition.X + handle_size.Width - handleThickness - 1, handle_cornerPosition.Y + handle_size.Height - handleThickness - 1); // Bottom right
-            handlePoints[8] = new Point(handle_cornerPosition.X + handleThickness, handle_cornerPosition.Y + handle_size.Height - handleThickness - 1); // Bottom left
-            handlePoints[9] = new Point(handle_cornerPosition.X + handleThickness, handle_cornerPosition.Y + handleThickness); // Top left (again)
+            handlePoints[5] = new Point(handle_cornerPosition.X + _handleThickness, handle_cornerPosition.Y + _handleThickness); // Top left
+            handlePoints[6] = new Point(handle_cornerPosition.X + handle_size.Width - _handleThickness - 1, handle_cornerPosition.Y + _handleThickness); // Top right
+            handlePoints[7] = new Point(handle_cornerPosition.X + handle_size.Width - _handleThickness - 1, handle_cornerPosition.Y + handle_size.Height - _handleThickness - 1); // Bottom right
+            handlePoints[8] = new Point(handle_cornerPosition.X + _handleThickness, handle_cornerPosition.Y + handle_size.Height - _handleThickness - 1); // Bottom left
+            handlePoints[9] = new Point(handle_cornerPosition.X + _handleThickness, handle_cornerPosition.Y + _handleThickness); // Top left (again)
 
             // Get the normalized value
             if (getMousePosition) {

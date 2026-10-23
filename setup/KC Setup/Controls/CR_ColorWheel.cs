@@ -12,7 +12,7 @@ using System.Windows.Forms;
 
 namespace KC_Setup.Controls
 {
-    public class CR_ColorWheel : Control {
+    public class CR_ColorWheel : CR_Control {
 
         bool mouseDown;
         public bool mouseOnElement;
@@ -40,16 +40,21 @@ namespace KC_Setup.Controls
 
         public float cursorThickness = 2f;
 
+        public float DPIScale = 1f;
+
         public Action<Color> onColorPositioned;
         public Action<Color> onColorMove;
 
         public CR_ColorWheel() {
             DoubleBuffered = true;
+
+            onDPIChanged += InitElement;
         }
 
-        public void InitElement() {
+        public void InitElement(float DPI = 1f) {
             size = Math.Min(Width, Height);
 
+            DPIScale = DPI;
             RegenRainbowBrush();
             GetHexagonHandle(new PointF(size / 2, size / 2));
         }
@@ -94,31 +99,34 @@ namespace KC_Setup.Controls
 
         public void GetHexagonHandle(PointF offset_point) {
 
+            // Cursor Size with DPI scaling
+            float _cursorSize = cursorSize * DPIScale;
+
             // Offset for size (THIS IS POST-CALCULATIONS (AKA ONLY VISUAL))
-            offset_point.X -= cursorSize / 2f;
-            offset_point.Y -= cursorSize / 2f;
+            offset_point.X -= _cursorSize / 2f;
+            offset_point.Y -= _cursorSize / 2f;
 
             // Outer hexagon
-            hexagonSelection[0] = new PointF(cursorSize * 0.5f + offset_point.X, cursorSize * 0.05f + offset_point.Y);
-            hexagonSelection[1] = new PointF(cursorSize * 0.95f + offset_point.X, cursorSize * 0.275f + offset_point.Y);
-            hexagonSelection[2] = new PointF(cursorSize * 0.95f + offset_point.X, cursorSize * 0.725f + offset_point.Y);
-            hexagonSelection[3] = new PointF(cursorSize * 0.5f + offset_point.X, cursorSize * 0.95f + offset_point.Y);
-            hexagonSelection[4] = new PointF(cursorSize * 0.05f + offset_point.X, cursorSize * 0.725f + offset_point.Y);
-            hexagonSelection[5] = new PointF(cursorSize * 0.05f + offset_point.X, cursorSize * 0.275f + offset_point.Y);
-            hexagonSelection[6] = new PointF(cursorSize * 0.5f + offset_point.X, cursorSize * 0.05f + offset_point.Y);
+            hexagonSelection[0] = new PointF(_cursorSize * 0.5f + offset_point.X, _cursorSize * 0.05f + offset_point.Y);
+            hexagonSelection[1] = new PointF(_cursorSize * 0.95f + offset_point.X, _cursorSize * 0.275f + offset_point.Y);
+            hexagonSelection[2] = new PointF(_cursorSize * 0.95f + offset_point.X, _cursorSize * 0.725f + offset_point.Y);
+            hexagonSelection[3] = new PointF(_cursorSize * 0.5f + offset_point.X, _cursorSize * 0.95f + offset_point.Y);
+            hexagonSelection[4] = new PointF(_cursorSize * 0.05f + offset_point.X, _cursorSize * 0.725f + offset_point.Y);
+            hexagonSelection[5] = new PointF(_cursorSize * 0.05f + offset_point.X, _cursorSize * 0.275f + offset_point.Y);
+            hexagonSelection[6] = new PointF(_cursorSize * 0.5f + offset_point.X, _cursorSize * 0.05f + offset_point.Y);
 
             // Calculate normalized size increase
-            float sizeIncrease = cursorThickness / cursorSize; // For diagonal corners
+            float sizeIncrease = (cursorThickness * DPIScale) / _cursorSize; // For diagonal corners
             float sizeIncrease_2 = sizeIncrease * 2; // For verical / horizontal corners
 
             // Inner hexagon
-            hexagonSelection[7] = new PointF(cursorSize * 0.5f + offset_point.X, cursorSize * (0.05f + sizeIncrease_2) + offset_point.Y);
-            hexagonSelection[8] = new PointF(cursorSize * (0.95f - sizeIncrease_2) + offset_point.X, cursorSize * (0.275f + sizeIncrease) + offset_point.Y);
-            hexagonSelection[9] = new PointF(cursorSize * (0.95f - sizeIncrease_2) + offset_point.X, cursorSize * (0.725f - sizeIncrease) + offset_point.Y);
-            hexagonSelection[10] = new PointF(cursorSize * 0.5f + offset_point.X, cursorSize * (0.95f - sizeIncrease_2) + offset_point.Y);
-            hexagonSelection[11] = new PointF(cursorSize * (0.05f + sizeIncrease_2) + offset_point.X, cursorSize * (0.725f - sizeIncrease) + offset_point.Y);
-            hexagonSelection[12] = new PointF(cursorSize * (0.05f + sizeIncrease_2) + offset_point.X, cursorSize * (0.275f + sizeIncrease) + offset_point.Y);
-            hexagonSelection[13] = new PointF(cursorSize * 0.5f + offset_point.X, cursorSize * (0.05f + sizeIncrease_2) + offset_point.Y);
+            hexagonSelection[7] = new PointF(_cursorSize * 0.5f + offset_point.X, _cursorSize * (0.05f + sizeIncrease_2) + offset_point.Y);
+            hexagonSelection[8] = new PointF(_cursorSize * (0.95f - sizeIncrease_2) + offset_point.X, _cursorSize * (0.275f + sizeIncrease) + offset_point.Y);
+            hexagonSelection[9] = new PointF(_cursorSize * (0.95f - sizeIncrease_2) + offset_point.X, _cursorSize * (0.725f - sizeIncrease) + offset_point.Y);
+            hexagonSelection[10] = new PointF(_cursorSize * 0.5f + offset_point.X, _cursorSize * (0.95f - sizeIncrease_2) + offset_point.Y);
+            hexagonSelection[11] = new PointF(_cursorSize * (0.05f + sizeIncrease_2) + offset_point.X, _cursorSize * (0.725f - sizeIncrease) + offset_point.Y);
+            hexagonSelection[12] = new PointF(_cursorSize * (0.05f + sizeIncrease_2) + offset_point.X, _cursorSize * (0.275f + sizeIncrease) + offset_point.Y);
+            hexagonSelection[13] = new PointF(_cursorSize * 0.5f + offset_point.X, _cursorSize * (0.05f + sizeIncrease_2) + offset_point.Y);
         }
 
         public void RegenRainbowBrush(float luminosity = 0.5f) {

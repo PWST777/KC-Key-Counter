@@ -2,6 +2,7 @@
 using Microsoft.VisualBasic.Devices;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -12,8 +13,7 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
 
 namespace KC_Setup.Controls
 {
-    public class CR_ToolStrip : Control
-    {
+    public class CR_ToolStrip : CR_Control {
 
         public class OptionData {
             public string content = "";
@@ -39,7 +39,7 @@ namespace KC_Setup.Controls
         public bool mouseOnElement = false;
         public Form controlForm;
 
-        public int BasicAreaLength = 120; // Use only if width = 0
+        public int BasicAreaLength = 200; // Use only if width = 0
 
         public int ElementHeight = 22;
         public Padding padding = new Padding(1);
@@ -48,6 +48,8 @@ namespace KC_Setup.Controls
         public Option? hoveredElement = null;
 
         public bool DestroyOnHide = false;
+
+        public float DPIScale = 1f;
 
         public void ChangeOptions(List<string> optionList) {
             ClearOptions();
@@ -63,22 +65,36 @@ namespace KC_Setup.Controls
             }
         }
 
+        public void ChangeOptions(List<Option> optionList) {
+            ClearOptions();
+            foreach (Option option in optionList) {
+                AddOption(option);
+            }
+        }
+
         public void ClearOptions() {
             options.Clear();
         }
 
         public void AddOption(string content) {
             Option option = new Option(this, content);
+            option._DPIScale = DPIScale;
             option.OptionAdd();
             options.Add(option);
-            SetAreaSize();
         }
 
         public void AddOption(OptionData optionData) {
             Option option = new Option(this, optionData.content, optionData.action, optionData.optionType, optionData.keyShortModd, optionData.keyboardShort, optionData.dummy);
+            option._DPIScale = DPIScale;
             option.OptionAdd();
             options.Add(option);
-            SetAreaSize();
+        }
+
+        public void AddOption(Option _option) {
+            Option option = _option;
+            option._DPIScale = DPIScale;
+            option.OptionAdd();
+            options.Add(option);
         }
 
         public class Option {
@@ -93,6 +109,9 @@ namespace KC_Setup.Controls
             public CR_ToolStrip expandSection;
             public List<OptionData> expandSections;
             public int OpenToolStripLength = 200;
+
+            public int ID_in_list;
+            public float _DPIScale = 1f;
 
             public enum OptionType {
                 Normal,
@@ -137,6 +156,11 @@ namespace KC_Setup.Controls
             }
 
             public void OptionAdd() {
+                foreach (Option option in parentRef.options){
+                    if (option != this) {
+                        ID_in_list++; // Get index of the order of the elements
+                    }
+                }
                 CalculateArea();
             }
 
@@ -146,11 +170,15 @@ namespace KC_Setup.Controls
                         SizeF size = g.MeasureString(Content, Theme.Fonts.mainFont_10);
                         int Height = Math.Max(parentRef.Height, 2);
 
-                        Area = new Rectangle(1, Height - 1, parentRef.Width - 2, parentRef.ElementHeight + Height - 2);
+                        // Element Height scaled with DPI
+                        int _ElementHeight = (int)(parentRef.ElementHeight * _DPIScale);
+
+                        Area = new Rectangle(1, Height - 1, parentRef.Width - 2, _ElementHeight + Height - 2);
 
                         SizeF size_padded = size;
                         size_padded.Height -= parentRef.padding.Top - parentRef.padding.Bottom; // Change height for text padding
                         TextPosition = new PointF(4, Height + 1); // 3px for padding (+1 for rounding)
+                        parentRef.SetAreaSize(ID_in_list + 1);
                     } 
                 }
             }
@@ -169,23 +197,32 @@ namespace KC_Setup.Controls
                 parentRef.controlForm.Controls.Add(expandSection);
                 expandSection.BringToFront();
 
+                CalculateExpandSectionParams();
+
+                if (show) expandSection.ShowToolStrip();
+                else expandSection.HideToolStrip();
+            }
+
+            public void CalculateExpandSectionParams() {
+                if (expandSection == null) return;
+
                 int xPos = Area.X + parentRef.Location.X + Area.Width;
                 int yPos = Area.Y + parentRef.Location.Y;
 
+                // OpenToolStripLength scaled up to DPI scale
+                int _OpenToolStripLength = (int)(OpenToolStripLength * _DPIScale);
+
                 // If there isn't enough space for another toolStrip, put it to the left
-                bool hasSpace = xPos + OpenToolStripLength < parentRef.controlForm.Width;
-                if (!hasSpace) xPos -= OpenToolStripLength * 2;
+                bool hasSpace = xPos + _OpenToolStripLength < parentRef.controlForm.Width;
+                if (!hasSpace) xPos -= _OpenToolStripLength * 2;
 
                 expandSection.Location = new Point(xPos, yPos);
 
-                expandSection.Size = new Size(OpenToolStripLength, 2);
+                expandSection.Size = new Size(_OpenToolStripLength, 2);
 
                 expandSection.DestroyOnHide = false;
 
                 expandSection.ChangeOptions(expandSections);
-
-                if(show) expandSection.ShowToolStrip();
-                else expandSection.HideToolStrip();
             }
 
             public void ChangeHoveringOverExpansion(bool state) {
@@ -201,12 +238,28 @@ namespace KC_Setup.Controls
         public CR_ToolStrip(Form parent) {
             controlForm = parent;
             DoubleBuffered = true;
+
+            onDPIChanged = OnDPIChanged;
+            SetAreaSize();
+        }
+
+        public void OnDPIChanged(float DPI = 1f) {
+            DPIScale = DPI;
+            SetAreaSize(0);
+            foreach (Option op in options) {
+                op._DPIScale = DPI;
+                op.CalculateArea();
+                op.CalculateExpandSectionParams();
+            }
             SetAreaSize();
         }
 
         protected override void OnPaint(PaintEventArgs e) {
             Graphics g = e.Graphics;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+
+            // Element Height scaled with DPI
+            int _ElementHeight = (int)(ElementHeight * DPIScale);
 
             // Background
             Rectangle rect = new Rectangle(0, 0, Width, Height);
@@ -236,14 +289,14 @@ namespace KC_Setup.Controls
                 PointF textPositionAbsolute = new PointF(option.Area.X + option.TextPosition.X, option.TextPosition.Y);
 
                 if (type == Option.OptionType.ListElement || type == Option.OptionType.CheckboxNotChecked || type == Option.OptionType.CheckboxChecked) {
-                    textPositionAbsolute.X += ElementHeight - 3; // Shift text position
+                    textPositionAbsolute.X += _ElementHeight - 3; // Shift text position
 
                     if(type == Option.OptionType.CheckboxNotChecked || type == Option.OptionType.CheckboxChecked) {
-                        int boxPadding = ElementHeight / 10 + Math.Max(padding.Left + padding.Right, padding.Top + padding.Bottom);
+                        int boxPadding = _ElementHeight / 10 + Math.Max(padding.Left + padding.Right, padding.Top + padding.Bottom);
 
                         int boxOffsetX = current_rect.X + boxPadding;
                         int boxOffsetY = current_rect.Y + boxPadding;
-                        int boxSize = ElementHeight - boxPadding * 2 - 3;
+                        int boxSize = _ElementHeight - boxPadding * 2 - 3;
                         Rectangle checkBox_rect = new Rectangle(boxOffsetX, boxOffsetY, boxSize, boxSize);
 
                         g.DrawRectangle(Theme.Graphic.forePen_35, checkBox_rect); // Check box background
@@ -256,11 +309,11 @@ namespace KC_Setup.Controls
                             g.DrawLines(Theme.Graphic.forePen, point1, point2, point3); // Checkmark
                         }
                     } else if(type == Option.OptionType.ListElement) {
-                        int boxPadding = ElementHeight / 5 + Math.Max(padding.Left + padding.Right, padding.Top + padding.Bottom);
+                        int boxPadding = _ElementHeight / 5 + Math.Max(padding.Left + padding.Right, padding.Top + padding.Bottom);
 
                         int boxOffsetX = current_rect.X + boxPadding;
                         int boxOffsetY = current_rect.Y + boxPadding;
-                        int boxSize = ElementHeight - boxPadding * 2 - 3;
+                        int boxSize = _ElementHeight - boxPadding * 2 - 3;
 
                         Rectangle dot_rect = new Rectangle(boxOffsetX, boxOffsetY, boxSize, boxSize);
 
@@ -279,7 +332,7 @@ namespace KC_Setup.Controls
                 PointF shortcutDrawPoint = new PointF(option.Area.Width - stringPixelLength + padding.Right, textPositionAbsolute.Y);
 
                 if (type == Option.OptionType.Expand) {
-                    int triangleSize = ElementHeight / 5;
+                    int triangleSize = _ElementHeight / 5;
                     PointF point1 = new PointF(current_rect.X + current_rect.Width - 4, current_rect.Y + current_rect.Height / 2);
                     PointF point2 = new PointF(current_rect.X + current_rect.Width - 4 - triangleSize * 1.5f, current_rect.Y + current_rect.Height / 2 - triangleSize);
                     PointF point3 = new PointF(current_rect.X + current_rect.Width - 4 - triangleSize * 1.5f, current_rect.Y + current_rect.Height / 2 + triangleSize);
@@ -298,11 +351,19 @@ namespace KC_Setup.Controls
             }
         }
 
-        public void SetAreaSize() {
+        public void SetAreaSize(int elementCount = -1) {
             int height = 2;
-            height += options.Count * ElementHeight;
-            if (Width <= 0) { Size = new Size(BasicAreaLength, height); } // Only apply if the size wasn't initialized / is different
-            else { Size = new Size(Width, height); }
+
+            // Element Height scaled with DPI
+            int _ElementHeight = (int)(ElementHeight * DPIScale);
+
+            if(elementCount == -1) height += options.Count * _ElementHeight;
+            else height += elementCount * _ElementHeight;
+
+            int _BasicAreaLength = (int)(BasicAreaLength * DPIScale);
+
+            if (Width <= 0) { Size = new Size(_BasicAreaLength, height); } // Only apply if the size wasn't initialized / is different
+            else { Size = new Size(Width, height); } // Weird behaviour: every 2nd element of an expand section will dissapear when we try using CR_Size, fix pls
         }
 
         public string ConstructShortcutString(Option.Moddifiers modds, Keys key) {
@@ -327,13 +388,16 @@ namespace KC_Setup.Controls
 
             Option? newHoveredElement = null;
 
+            // Element Height scaled with DPI
+            int _ElementHeight = (int)(ElementHeight * DPIScale);
+
             foreach (Option option in options) {
                 Rectangle current_rect = Theme.rectangleW_Padding(option.Area, padding);
                 if (current_rect.Contains(e.Location)) {
                     newHoveredElement = option;
                     if(option.type == Option.OptionType.Expand) {
                         int xDiff = current_rect.Width - (e.X - current_rect.X);
-                        option.ChangeHoveringOverExpansion(xDiff < ElementHeight + 10);
+                        option.ChangeHoveringOverExpansion(xDiff < _ElementHeight + 10);
                         // If mouse is in the square area of the expansion triangle + 10px range to the left
                     }
                     break;

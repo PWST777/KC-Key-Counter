@@ -10,8 +10,7 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 
 namespace KC_Setup.Controls
 {
-    public class CR_FormButtons : Control
-    {
+    public class CR_FormButtons : CR_Control {
         public enum ButtonTypes {
             Close = 1,
             CloseMinimize = 2,
@@ -54,6 +53,16 @@ namespace KC_Setup.Controls
             buttons.Add(option);
         }
 
+        public void ClearButtons(bool invalidate = false) {
+            buttons.Clear();
+            if (invalidate) Invalidate();
+        }
+
+        public void ChangeDPIScale(float DPI = 1f) {
+            ClearButtons();
+            InitializeButtons();
+        }
+
         public class Button {
             public Action Action;
             public Rectangle Area;
@@ -86,6 +95,8 @@ namespace KC_Setup.Controls
         public CR_FormButtons() {
             DoubleBuffered = true;
             controlForm = FindForm();
+
+            onDPIChanged += ChangeDPIScale;
         }
 
         protected override void OnPaint(PaintEventArgs e) {
