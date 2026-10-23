@@ -43,7 +43,6 @@ namespace KC_Setup.Classes
         public void UpdateDPIScale() {
             DPIScale = Theme.UIScale;
             Size = new Size((int)(CR_Size.Width * DPIScale), (int)(CR_Size.Height * DPIScale));
-            MessageBox.Show(CR_Size.ToString + "|" + Size.ToString());
         }
     }
 }

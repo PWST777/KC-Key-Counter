@@ -97,19 +97,20 @@ namespace KC_Setup.Classes
         }
 
         public static class Fonts {
-            public static Font mainFont_8 = new Font("Arial", 8);
-            public static Font mainFont_10 = new Font("Arial", 10);
-            public static Font mainFont_12 = new Font("Arial", 12);
+            public static string refName = "Arial";
+            public static Font mainFont_8 = new Font(refName, 8 * UIScale);
+            public static Font mainFont_10 = new Font(refName, 10 * UIScale);
+            public static Font mainFont_12 = new Font(refName, 12 * UIScale);
         }
 
         public static class Gradients {
             static PointF start = new PointF(0, 0);
-            public static LinearGradientBrush horizontal_240 = new LinearGradientBrush(start, new PointF(240, 0), ColorScheme.BackColor, ColorScheme.ForeColor);
-            public static LinearGradientBrush horizontal_480 = new LinearGradientBrush(start, new PointF(480, 0), ColorScheme.BackColor, ColorScheme.ForeColor);
-            public static LinearGradientBrush horizontal_1920 = new LinearGradientBrush(start, new PointF(1920, 0), ColorScheme.BackColor, ColorScheme.ForeColor);
+            public static LinearGradientBrush horizontal_240 = new LinearGradientBrush(start, new PointF(240 * UIScale, 0), ColorScheme.BackColor, ColorScheme.ForeColor);
+            public static LinearGradientBrush horizontal_480 = new LinearGradientBrush(start, new PointF(480 * UIScale, 0), ColorScheme.BackColor, ColorScheme.ForeColor);
+            public static LinearGradientBrush horizontal_1920 = new LinearGradientBrush(start, new PointF(1920 * UIScale, 0), ColorScheme.BackColor, ColorScheme.ForeColor);
 
-            public static LinearGradientBrush vertical_50 = new LinearGradientBrush(start, new PointF(0, 50), ColorScheme.BackColor, ColorScheme.ForeColor);
-            public static LinearGradientBrush vertical_600 = new LinearGradientBrush(start, new PointF(0, 600), ColorScheme.BackColor, ColorScheme.ForeColor);
+            public static LinearGradientBrush vertical_50 = new LinearGradientBrush(start, new PointF(0, 50 * UIScale), ColorScheme.BackColor, ColorScheme.ForeColor);
+            public static LinearGradientBrush vertical_600 = new LinearGradientBrush(start, new PointF(0, 600 * UIScale), ColorScheme.BackColor, ColorScheme.ForeColor);
         }
 
         public static void ChangeBackColor(Color back) {
@@ -140,6 +141,12 @@ namespace KC_Setup.Classes
             Graphic.foreBrush_35 = new SolidBrush(Color.FromArgb(100, fore));
         }
 
+        public static void UpdateFonts(string reference) {
+            Fonts.mainFont_8 = new Font(reference, 8 * UIScale);
+            Fonts.mainFont_10 = new Font(reference, 10 * UIScale);
+            Fonts.mainFont_12 = new Font(reference, 12 * UIScale);
+        }
+
         public static void ChangeThemeMode(ColorScheme.Mode themeMode) {
             SetThemeMode(themeMode);
             InvalidateGraphic();
@@ -160,6 +167,9 @@ namespace KC_Setup.Classes
         public static void InvalidateGraphic(ExtraInvalidationActions action = ExtraInvalidationActions.None) {
             // Define actions
             bool rescaleDPI = (action == ExtraInvalidationActions.ScaleUI);
+
+            // Theme actions
+            if (rescaleDPI) UpdateDPIScale();
 
             // Regenerate all cursor renders
             CursorManage.RegenMouseRender();
@@ -182,6 +192,11 @@ namespace KC_Setup.Classes
                     if (rescaleDPI) control.UpdateDPIScale();
                 }
             }
+        }
+
+        public static void UpdateDPIScale() {
+            RegenerateGradients();
+            UpdateFonts(Fonts.refName);
         }
 
         //public static void 
@@ -212,16 +227,16 @@ namespace KC_Setup.Classes
             PointF start = new PointF(0, 0);
 
             Gradients.horizontal_240?.Dispose();
-            Gradients.horizontal_240 = new LinearGradientBrush(start, new PointF(240, 0), ColorScheme.BackColor, ColorScheme.ForeColor);
+            Gradients.horizontal_240 = new LinearGradientBrush(start, new PointF(240 * UIScale, 0), ColorScheme.BackColor, ColorScheme.ForeColor);
             Gradients.horizontal_480?.Dispose();
-            Gradients.horizontal_480 = new LinearGradientBrush(start, new PointF(480, 0), ColorScheme.BackColor, ColorScheme.ForeColor);
+            Gradients.horizontal_480 = new LinearGradientBrush(start, new PointF(480 * UIScale, 0), ColorScheme.BackColor, ColorScheme.ForeColor);
             Gradients.horizontal_1920?.Dispose();
-            Gradients.horizontal_1920 = new LinearGradientBrush(start, new PointF(1920, 0), ColorScheme.BackColor, ColorScheme.ForeColor);
+            Gradients.horizontal_1920 = new LinearGradientBrush(start, new PointF(1920 * UIScale, 0), ColorScheme.BackColor, ColorScheme.ForeColor);
 
             Gradients.vertical_50?.Dispose();
-            Gradients.vertical_50 = new LinearGradientBrush(start, new PointF(0, 50), ColorScheme.BackColor, ColorScheme.ForeColor);
+            Gradients.vertical_50 = new LinearGradientBrush(start, new PointF(0, 50 * UIScale), ColorScheme.BackColor, ColorScheme.ForeColor);
             Gradients.vertical_600?.Dispose();
-            Gradients.vertical_600 = new LinearGradientBrush(start, new PointF(0, 500), ColorScheme.BackColor, ColorScheme.ForeColor);
+            Gradients.vertical_600 = new LinearGradientBrush(start, new PointF(0, 500 * UIScale), ColorScheme.BackColor, ColorScheme.ForeColor);
         }
 
         public static Rectangle rectangleW_Padding(Rectangle rect, Padding padding) {
