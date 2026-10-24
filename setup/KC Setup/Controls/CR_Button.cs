@@ -51,7 +51,7 @@ namespace KC_Setup.Controls
         public Action onClick;
 
         public CR_Button() {
-            DoubleBuffered = true;
+            //
         }
 
         protected override void OnPaint(PaintEventArgs e) {
@@ -75,7 +75,7 @@ namespace KC_Setup.Controls
             bool drawImage = type == ButtonType.Image || type == ButtonType.ImageWithText;
 
             if(drawImage) {
-                Size imgSize = image.Size;
+                Size imgSize = new Size((int)(image.Width * DPIScale), (int)(image.Height * DPIScale));
                 PointF absoluteDrawPosition = GetDrawPoint(imgSize, contentAlignment);
 
                 RectangleF drawArea = new RectangleF(absoluteDrawPosition, imgSize);

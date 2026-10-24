@@ -46,8 +46,6 @@ namespace KC_Setup.Controls
         public Action<Color> onColorMove;
 
         public CR_ColorWheel() {
-            DoubleBuffered = true;
-
             onDPIChanged += InitElement;
         }
 

@@ -49,7 +49,7 @@ namespace KC_Setup.Controls
         public bool useCustomStyle = false;
 
         public Color textColor = Theme.ColorScheme.ForeColor;
-        public Font font = Theme.Fonts.mainFont_12;
+        public Theme.Fonts.FontSelection font = Theme.Fonts.FontSelection.main_12;
 
         public int caretTextPosition = 0;
         public bool caretBlinkState;
@@ -78,7 +78,6 @@ namespace KC_Setup.Controls
         public CR_TextBox(string start) {
             text = start;
 
-            DoubleBuffered = true;
             G_Input.mouseLeftDown += OnMouseDown;
 
             onDPIChanged += OnDPIChanged;
@@ -125,67 +124,69 @@ namespace KC_Setup.Controls
                 g.DrawRectangle(Theme.Graphic.forePen_35, current_rect);
             }
 
-            if (string.IsNullOrEmpty(text) && !currentlySelected) { // Draw placeholder
-                SizeF placeholderSize = g.MeasureString(placeholder, font);
-                PointF absoluteDrawPoint = GetDrawPoint(placeholderSize, contentAlignment, contentPadding);
-                g.DrawString(placeholder, font, Theme.Graphic.foreBrush_35, absoluteDrawPoint);
-            } else {
+            using (Font _font  = Theme.Fonts.GetFontUsingSelection(font)) {
+                if (string.IsNullOrEmpty(text) && !currentlySelected) { // Draw placeholder
+                    SizeF placeholderSize = g.MeasureString(placeholder, _font);
+                    PointF absoluteDrawPoint = GetDrawPoint(placeholderSize, contentAlignment, contentPadding);
+                    g.DrawString(placeholder, _font, Theme.Graphic.foreBrush_35, absoluteDrawPoint);
+                } else {
 
-                SizeF textSize = TextRenderer.MeasureText(text, font);
+                    SizeF textSize = TextRenderer.MeasureText(text, _font);
 
-                PointF absoluteDrawPoint = GetDrawPoint(textSize, contentAlignment, contentPadding);
-                Point absPoint = new Point((int)absoluteDrawPoint.X, (int)absoluteDrawPoint.Y);
+                    PointF absoluteDrawPoint = GetDrawPoint(textSize, contentAlignment, contentPadding);
+                    Point absPoint = new Point((int)absoluteDrawPoint.X, (int)absoluteDrawPoint.Y);
 
-                // Draw caret
-                if (currentlySelected) {
-                    if(text.Length < caretTextPosition) caretTextPosition = text.Length;
-                    string sub = text.Substring(0, caretTextPosition);
-                    SizeF subSize = TextRenderer.MeasureText(sub, font);
-                    if (caretTextPosition == 0) { absoluteDrawPoint.X += 2; }
-                    else { absoluteDrawPoint.X -= 6; }
+                    // Draw caret
+                    if (currentlySelected) {
+                        if (text.Length < caretTextPosition) caretTextPosition = text.Length;
+                        string sub = text.Substring(0, caretTextPosition);
+                        SizeF subSize = TextRenderer.MeasureText(sub, _font);
+                        if (caretTextPosition == 0) { absoluteDrawPoint.X += 2; }
+                        else { absoluteDrawPoint.X -= 6; }
 
-                    int pX = (int)Math.Round(subSize.Width + absoluteDrawPoint.X);
-                    PointF point1 = new PointF(pX, absoluteDrawPoint.Y);
-                    PointF point2 = new PointF(pX, absoluteDrawPoint.Y + textSize.Height + lineSize);
+                        int pX = (int)Math.Round(subSize.Width + absoluteDrawPoint.X);
+                        PointF point1 = new PointF(pX, absoluteDrawPoint.Y);
+                        PointF point2 = new PointF(pX, absoluteDrawPoint.Y + textSize.Height + lineSize);
 
-                    currentTextOffset = CalculateTextOffsetCaret(point1, currentTextOffset, textSize);
+                        currentTextOffset = CalculateTextOffsetCaret(point1, currentTextOffset, textSize);
 
-                    point1.X -= currentTextOffset; point2.X -= currentTextOffset;
+                        point1.X -= currentTextOffset; point2.X -= currentTextOffset;
 
-                    if(caretBlinkState) g.DrawLine(Theme.Graphic.forePen, point1, point2);
-                }
-
-                // Draw Text
-                absPoint.X -= currentTextOffset;
-                TextRenderer.DrawText(g, text, font, absPoint, Theme.ColorScheme.ForeColor);
-
-                // Draw Selection
-                if(selectionStart != selectionEnd) {
-
-                    string subStart = text.Substring(0, selectionStart);
-                    SizeF startSelection = TextRenderer.MeasureText(subStart, font);
-                    startSelection.Width -= currentTextOffset;
-
-                    string subEnd = "";
-                    if (selectionEnd >= text.Length) {
-                        subEnd = text;
-                    } else {
-                        subEnd = text.Substring(0, selectionEnd);
+                        if (caretBlinkState) g.DrawLine(Theme.Graphic.forePen, point1, point2);
                     }
-                    SizeF endSelection = TextRenderer.MeasureText(subEnd, font);
-                    endSelection.Width -= currentTextOffset;
 
-                    //MessageBox.Show(selectionStart + "|" + selectionEnd);
+                    // Draw Text
+                    absPoint.X -= currentTextOffset;
+                    TextRenderer.DrawText(g, text, _font, absPoint, Theme.ColorScheme.ForeColor);
 
-                    int startX = (int)(startSelection.Width + absoluteDrawPoint.X);
-                    int width = (int)endSelection.Width - (int)startSelection.Width;
-                    Rectangle rect = new Rectangle(startX, (int)absoluteDrawPoint.Y, width, (int)endSelection.Height);
-                    g.FillRectangle(Theme.Graphic.foreBrush_35, rect);
-                
-                    Application.DoEvents();
-                    //MessageBox.Show(rect.X + "|" + rect.Y + "|" + rect.Width + "|" + rect.Height);
+                    // Draw Selection
+                    if (selectionStart != selectionEnd) {
+
+                        string subStart = text.Substring(0, selectionStart);
+                        SizeF startSelection = TextRenderer.MeasureText(subStart, _font);
+                        startSelection.Width -= currentTextOffset;
+
+                        string subEnd = "";
+                        if (selectionEnd >= text.Length) {
+                            subEnd = text;
+                        } else {
+                            subEnd = text.Substring(0, selectionEnd);
+                        }
+                        SizeF endSelection = TextRenderer.MeasureText(subEnd, _font);
+                        endSelection.Width -= currentTextOffset;
+
+                        //MessageBox.Show(selectionStart + "|" + selectionEnd);
+
+                        int startX = (int)(startSelection.Width + absoluteDrawPoint.X);
+                        int width = (int)endSelection.Width - (int)startSelection.Width;
+                        Rectangle rect = new Rectangle(startX, (int)absoluteDrawPoint.Y, width, (int)endSelection.Height);
+                        g.FillRectangle(Theme.Graphic.foreBrush_35, rect);
+
+                        Application.DoEvents();
+                        //MessageBox.Show(rect.X + "|" + rect.Y + "|" + rect.Width + "|" + rect.Height);
+                    }
+                    lastAbsDrawPos = absPoint;
                 }
-                lastAbsDrawPos = absPoint;
             }
         }
 
@@ -334,7 +335,10 @@ namespace KC_Setup.Controls
             int bestCharacter = -1;
             for(int i = 0; i < text.Length; i++) {
                 string sub = text.Substring(0, i);
-                SizeF subTextSize = TextRenderer.MeasureText(sub, font);
+                SizeF subTextSize;
+                using (Font _font = Theme.Fonts.GetFontUsingSelection(font)) {
+                    subTextSize = TextRenderer.MeasureText(sub, _font);
+                }
                 if(finalX > subTextSize.Width) {
                     bestCharacter = i;
                 } else {

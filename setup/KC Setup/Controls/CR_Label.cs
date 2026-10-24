@@ -26,7 +26,7 @@ namespace KC_Setup.Controls
         public bool useCustomStyle = false;
 
         public Color textColor = Theme.ColorScheme.ForeColor;
-        public Font font = Theme.Fonts.mainFont_12;
+        public Theme.Fonts.FontSelection font = Theme.Fonts.FontSelection.main_12;
 
         public bool autoSize = true;
 
@@ -42,12 +42,16 @@ namespace KC_Setup.Controls
         public void StartFunctions() {
             Size = new Size(1, 1);
             ContentChanged += Invalidate;
-            DoubleBuffered = true;
 
-            onDPIChanged += (v) => Invalidate();
+            onDPIChanged += OnDPIChanged;
         }
 
-        public void ChangeFont(Font _font) {
+        public void OnDPIChanged(float DPI) {
+            Size = new Size(1, 1);
+            Invalidate();
+        }
+
+        public void ChangeFont(Theme.Fonts.FontSelection _font) {
             font = _font; Invalidate();
         }
 
@@ -61,19 +65,20 @@ namespace KC_Setup.Controls
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
             Point stringPoint = new Point(0, 0);
-            if (!useCustomStyle) { g.DrawString(Content, font, Theme.Graphic.foreBrush, stringPoint); } // Actual string drawing
-            else {
-                using (SolidBrush sb = new SolidBrush(textColor)) {
-                    g.DrawString(Content, font, Theme.Graphic.foreBrush, stringPoint);
+            using (Font _font = Theme.Fonts.GetFontUsingSelection(font)) {
+                if (!useCustomStyle) { g.DrawString(Content, _font, Theme.Graphic.foreBrush, stringPoint); } // Actual string drawing
+                else {
+                    using (SolidBrush sb = new SolidBrush(textColor)) {
+                        g.DrawString(Content, _font, Theme.Graphic.foreBrush, stringPoint);
+                    }
                 }
-            } 
 
-            SizeF stringSize = g.MeasureString(Content, font);
-            ResizeElement(stringSize); // Auto-size
+                SizeF stringSize = g.MeasureString(Content, _font);
+                ResizeElement(stringSize); // Auto-size
+            }
         }
 
         public void ResizeElement(SizeF size) {
-            if (!autoSize) return;
             Size = new Size((int)size.Width, (int)size.Height);
         }
     }

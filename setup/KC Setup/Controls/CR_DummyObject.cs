@@ -18,7 +18,7 @@ namespace KC_Setup.Controls
         public float DPIScale = 1f;
 
         public CR_DummyObject() {
-            DoubleBuffered = true;
+            onDPIChanged += ChangeDPIScale;
         }
 
         public void ChangeDPIScale(float scale) {
@@ -62,7 +62,7 @@ namespace KC_Setup.Controls
             int selectedOption = 1;
 
             for(int i = 0; i < options.Length; i++) {
-                Rectangle toolStripOption = new Rectangle(2, (unitSize + 2) + (unitSize * i), Width, 19);
+                Rectangle toolStripOption = new Rectangle(2, (unitSize + 2) + (unitSize * i), Width, (unitSize - 2));
                 bool selected = i == selectedOption;
 
                 g.FillRectangle(horizontal_200, toolStripOption);

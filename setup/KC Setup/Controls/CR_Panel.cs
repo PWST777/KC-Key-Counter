@@ -5,6 +5,7 @@ using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static KC_Setup.Classes.Theme;
 
 namespace KC_Setup.Controls
 {
@@ -18,6 +19,8 @@ namespace KC_Setup.Controls
         public Color Custom_BackColor = Color.FromArgb(20, 10, 0);
         public Color Custom_ForeColor = Color.Orange;
 
+        public float DPIScale = 1f;
+
         public CR_Panel() {
             InitialFunctions();
         }
@@ -28,7 +31,18 @@ namespace KC_Setup.Controls
         }
 
         public void InitialFunctions() {
-            DoubleBuffered = true;
+            onDPIChanged += OnDPIChanged;
+        }
+
+        public void OnDPIChanged(float DPI = 1f) {
+            DPIScale = DPI;
+            Invalidate();
+            foreach (CR_Control control in Controls) {
+                control.Invalidate();
+
+                // Update screen DPI
+                control.UpdateDPIScale();
+            }
         }
         
         protected override void OnPaint(PaintEventArgs e) {

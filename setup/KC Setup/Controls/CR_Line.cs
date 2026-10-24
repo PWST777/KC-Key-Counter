@@ -45,7 +45,6 @@ namespace KC_Setup.Controls
         }
 
         public void StartFunctions() {
-            DoubleBuffered = true;
             Size = new Size(1, 1);
 
             onDPIChanged += ChangeDPIScale;

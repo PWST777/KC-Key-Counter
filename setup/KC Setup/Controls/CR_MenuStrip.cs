@@ -129,18 +129,21 @@ namespace KC_Setup.Controls
                 int xPos = Area.X + parentRef.Location.X;
                 int yPos = Area.Y + Area.Height;
 
-                bool fitsOnScreen = parentRef.controlForm.Width - xPos > OpenToolStripLength;
-
-                if (!fitsOnScreen) xPos -= OpenToolStripLength - Area.Width + Area.X;
-
-                openToolStrip.Location = new Point(xPos, yPos);
-
                 // OpenToolStripLength with DPI scaling
                 int _OpenToolStripLength = (int)(OpenToolStripLength * _DPIScale);
 
-                openToolStrip.CR_Size = new Size(_OpenToolStripLength, openToolStrip.Size.Height);
+                bool fitsOnScreen = parentRef.controlForm.Width - xPos > _OpenToolStripLength;
+
+                if (!fitsOnScreen) xPos -= _OpenToolStripLength - Area.Width + Area.X;
+
+                openToolStrip.Location = new Point(xPos, yPos);
+
+                openToolStrip.CR_Size = new Size(OpenToolStripLength, openToolStrip.Size.Height);
+                openToolStrip.Size = new Size(_OpenToolStripLength, openToolStrip.Size.Height);
 
                 openToolStrip.DestroyOnHide = false;
+
+                openToolStrip.OnDPIChanged(_DPIScale);
             }
         }
 
@@ -156,14 +159,13 @@ namespace KC_Setup.Controls
         }
 
         public void InitialFunctions() {
-            DoubleBuffered = true;
-
             onDPIChanged += OnDPIChanged;
         }
 
         public void OnDPIChanged(float DPI = 1f) {
             DPIScale = DPI;
             foreach(Option op in options) {
+                op._DPIScale = DPIScale;
                 op.CalculateStartX();
                 op.CalculateArea();
                 op.CalculateExpandSectionParams();

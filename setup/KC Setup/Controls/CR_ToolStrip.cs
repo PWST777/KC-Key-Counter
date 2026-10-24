@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.Intrinsics.Arm;
 using System.Text;
 using System.Threading.Tasks;
 using static KC_Setup.Controls.CR_MenuStrip;
@@ -177,7 +178,7 @@ namespace KC_Setup.Controls
 
                         SizeF size_padded = size;
                         size_padded.Height -= parentRef.padding.Top - parentRef.padding.Bottom; // Change height for text padding
-                        TextPosition = new PointF(4, Height + 1); // 3px for padding (+1 for rounding)
+                        TextPosition = new PointF(4, (Height - 3) + (_DPIScale * 4f)); // 3px for padding (+1 for rounding)
                         parentRef.SetAreaSize(ID_in_list + 1);
                     } 
                 }
@@ -209,7 +210,7 @@ namespace KC_Setup.Controls
                 int xPos = Area.X + parentRef.Location.X + Area.Width;
                 int yPos = Area.Y + parentRef.Location.Y;
 
-                // OpenToolStripLength scaled up to DPI scale
+                // OpenToolStripLength with DPI scale
                 int _OpenToolStripLength = (int)(OpenToolStripLength * _DPIScale);
 
                 // If there isn't enough space for another toolStrip, put it to the left
@@ -218,10 +219,14 @@ namespace KC_Setup.Controls
 
                 expandSection.Location = new Point(xPos, yPos);
 
-                expandSection.Size = new Size(_OpenToolStripLength, 2);
+                expandSection.CR_Size = new Size(OpenToolStripLength, 2);
+                expandSection.Size = new Size(OpenToolStripLength, 2);
 
                 expandSection.DestroyOnHide = false;
 
+                expandSection?.OnDPIChanged(_DPIScale);
+
+                if (expandSection.options.Count == 0) // If there's already something there from manual assignment, don't overlap it
                 expandSection.ChangeOptions(expandSections);
             }
 
@@ -237,12 +242,11 @@ namespace KC_Setup.Controls
 
         public CR_ToolStrip(Form parent) {
             controlForm = parent;
-            DoubleBuffered = true;
 
-            onDPIChanged = OnDPIChanged;
             SetAreaSize();
         }
 
+        // This function is not called automatically, it's called from CR_MenuStrip or another CR_ToolStrip
         public void OnDPIChanged(float DPI = 1f) {
             DPIScale = DPI;
             SetAreaSize(0);
@@ -361,9 +365,10 @@ namespace KC_Setup.Controls
             else height += elementCount * _ElementHeight;
 
             int _BasicAreaLength = (int)(BasicAreaLength * DPIScale);
+            int _Width = (int)(CR_Size.Width * DPIScale);
 
             if (Width <= 0) { Size = new Size(_BasicAreaLength, height); } // Only apply if the size wasn't initialized / is different
-            else { Size = new Size(Width, height); } // Weird behaviour: every 2nd element of an expand section will dissapear when we try using CR_Size, fix pls
+            else { Size = new Size(_Width, height); } // Weird behaviour: every 2nd element of an expand section will dissapear when we try using CR_Size, fix pls
         }
 
         public string ConstructShortcutString(Option.Moddifiers modds, Keys key) {

@@ -36,7 +36,6 @@ namespace KC_Setup.Controls
         DisplayMode _mode;
 
         public CR_ColorBox() {
-            DoubleBuffered = true;
             onDPIChanged += RecalculateRectangleArea;
         }
 

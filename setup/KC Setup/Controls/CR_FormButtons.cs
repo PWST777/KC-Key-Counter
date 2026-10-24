@@ -93,7 +93,6 @@ namespace KC_Setup.Controls
         }
 
         public CR_FormButtons() {
-            DoubleBuffered = true;
             controlForm = FindForm();
 
             onDPIChanged += ChangeDPIScale;

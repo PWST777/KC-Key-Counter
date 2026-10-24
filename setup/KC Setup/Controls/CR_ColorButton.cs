@@ -19,7 +19,7 @@ namespace KC_Setup.Controls
         public Action onClick;
 
         public CR_ColorButton() {
-            DoubleBuffered = true;
+            //
         }
 
         protected override void OnPaint(PaintEventArgs e) {

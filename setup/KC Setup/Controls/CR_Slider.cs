@@ -45,8 +45,6 @@ namespace KC_Setup.Controls
         public Orientation orientation = Orientation.Horizontal;
 
         public CR_Slider() {
-            DoubleBuffered = true;
-
             onDPIChanged += OnDPIChanged;
         }
 
