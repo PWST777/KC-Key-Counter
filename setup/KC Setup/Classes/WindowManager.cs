@@ -1,6 +1,7 @@
 ﻿using KC_Setup.Forms;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -73,13 +74,16 @@ namespace KC_Setup.Classes
         }
 
         public static void FocusWindow(Form form) {
-            onFormFocused?.Invoke(form);
-            if(currentAction == WindowAction.Idle)
-            form.Opacity = 1;
+            if (currentForm == form) {
+                StartAction(form, WindowAction.Reopening); }
+            else {
+                onFormFocused?.Invoke(form);
+                form.Opacity = 1;
+            }
         }
 
         public static void UnfocusWindow(Form form) {
-            if (currentForm == form) currentAction = WindowAction.Idle;
+            if (currentAction != WindowAction.Idle && currentForm == form) return;
             try {
                 form.Opacity = 0.7;
             } catch { }
@@ -133,7 +137,5 @@ namespace KC_Setup.Classes
             CustomColorSchemeSelect csform = new CustomColorSchemeSelect(startName);
             csform.Show();
         }
-
-        // TODO: MAKE THE WINDOWMANAGER BE ABLE TO REFOCUS A FORM
     }
 }

@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using static KC_Setup.Classes.CursorManage;
+using static KC_Setup.Classes.Theme;
 
 namespace KC_Setup.Classes
 {
@@ -43,6 +44,30 @@ namespace KC_Setup.Classes
         public void UpdateDPIScale() {
             DPIScale = Theme.UIScale;
             Size = new Size((int)(CR_Size.Width * DPIScale), (int)(CR_Size.Height * DPIScale));
+        }
+
+        public void RegenWithDPIScale() {
+            Invalidate();
+            BackColor = ColorScheme.BackColor;
+
+            // Update screen DPI
+            UpdateDPIScale();
+
+            foreach (CR_Control control in Controls) {
+                control.Invalidate();
+
+                // Update screen DPI
+                control.UpdateDPIScale();
+            }
+        }
+
+        protected override void OnResize(EventArgs e) {
+            base.OnResize(e);
+
+            // Fade window in if minimized & faded out
+            if (Opacity <= 0 && WindowState == FormWindowState.Normal) {
+                WindowManager.RefocusWindow(this);
+            }
         }
     }
 }

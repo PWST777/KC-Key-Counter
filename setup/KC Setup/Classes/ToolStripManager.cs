@@ -60,7 +60,8 @@ namespace KC_Setup.Classes
 
         // 3 - We make the final click verdict
         public static void ClickVerdict() {
-            if(expand) { callSource.ExpandSection(); }
+            if(expand) {
+                callSource.ExpandSection(); }
             else {
                 CloseAllStrips();
             }
@@ -83,5 +84,6 @@ namespace KC_Setup.Classes
             return toolStripRefrences;
         }
 
+        // TODO: add priority level to ToolStrips so they can be closed correctly (if 2 are on the same level, they should not have the option to both be open)
     }
 }

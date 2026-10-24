@@ -15,7 +15,7 @@ namespace KC_Setup.Classes
 {
     public static class SaveManage {
 
-        public static string save_settingsDir = Path.Combine(AppContext.BaseDirectory, "Database");
+        public static string save_settingsDir = Path.Combine(AppContext.BaseDirectory, "data", "Database");
         public static string save_settingsPath = Path.Combine(save_settingsDir, "settings.kc");
         public static Settings settings = new Settings();
 
@@ -60,7 +60,8 @@ namespace KC_Setup.Classes
 
             Theme.ColorScheme.SetColorTheme(selectedPreset, lightMode);
 
-            //Theme.InvalidateGraphic();
+            Theme.UIScaleOption = settings.selectedUIScaleIndex;
+            Theme.InvalidateGraphic(Theme.ExtraInvalidationActions.ScaleUI);
         }
 
     }
@@ -71,6 +72,7 @@ namespace KC_Setup.Classes
         [JsonPropertyName("currentCustomColorPreset")] public ColorSchemePreset currentCustomPreset { get; set; } =
             Theme.Define_ColorSchemePreset("Custom Preset", 20, 5, 14,   255, 100, 180,   255, 210, 230,   104, 31, 64);
         [JsonPropertyName("allCustomColorPresets")] public List<ColorSchemePreset> definedCustomSystems { get; set; }
+        [JsonPropertyName("uiScaleOption")] public int selectedUIScaleIndex { get; set; }
 
         public void SaveToFile() {
             // This gotta be redifined everytime we serialized cuz idk we can't be civilized people ;-;

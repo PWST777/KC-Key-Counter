@@ -19,7 +19,7 @@ namespace KC_Setup.Classes
 
         public static Point position;
 
-        public static int cursorSize;
+        public static int cursorSize = 32;
 
         public static string savePath = Path.Combine(AppContext.BaseDirectory, "data", "Cursors");
 
@@ -43,10 +43,6 @@ namespace KC_Setup.Classes
 
         public static CursorData[] allCursorData = new CursorData[1] { new CursorData() };
 
-        public static void RecalculateSize() {
-            cursorSize = (int)(32 * Theme.UIScale);
-        }
-
         public static void RegenCursorData() {
             CursorData baseCursor = allCursorData[0]; // Defalut Idle cursor
             baseCursor.baseShape = new Point[4] {
@@ -65,7 +61,6 @@ namespace KC_Setup.Classes
 
         public static void Initial() {
             InitialSetup();
-            RecalculateSize();
             RegenCursorData();
             RegenMouseRender();
         }

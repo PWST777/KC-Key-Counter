@@ -28,6 +28,11 @@ namespace KC_Setup.Classes
 
         public Action<float> onDPIChanged;
 
+        public CR_Control() {
+            DoubleBuffered = true;
+            onDPIChanged?.Invoke(Theme.UIScale);
+        }
+
         public void SetPosition() {
             Location = CR_Location;
         }

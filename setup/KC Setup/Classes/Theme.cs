@@ -24,6 +24,17 @@ namespace KC_Setup.Classes
             Define_ColorSchemePreset("Ox Pure", 16, 16, 16,   240, 240, 240,   230, 230, 225,   40, 40, 40)
         };
 
+        public static List<float> ScalePresets = new List<float> {
+            0.8f,
+            1f,
+            1.25f,
+            1.5f,
+            1.75f,
+            2f,
+            2.5f
+        };
+
+        public static int UIScaleOption = 1;
         public static float UIScale = 1f;
 
         readonly static Bitmap bitRef = new Bitmap(1, 1);
@@ -101,6 +112,21 @@ namespace KC_Setup.Classes
             public static Font mainFont_8 = new Font(refName, 8 * UIScale);
             public static Font mainFont_10 = new Font(refName, 10 * UIScale);
             public static Font mainFont_12 = new Font(refName, 12 * UIScale);
+
+            public enum FontSelection {
+                main_8,
+                main_10,
+                main_12
+            }
+
+            public static Font GetFontUsingSelection(FontSelection fs) {
+                switch(fs) {
+                    case FontSelection.main_8: return (Font)(mainFont_8.Clone());
+                    case FontSelection.main_10: return (Font)(mainFont_10.Clone());
+                    case FontSelection.main_12: return (Font)(mainFont_12.Clone());
+                    default: return new Font("Arial", 10);
+                }
+            }
         }
 
         public static class Gradients {
@@ -195,8 +221,10 @@ namespace KC_Setup.Classes
         }
 
         public static void UpdateDPIScale() {
+            UIScale = ScalePresets[UIScaleOption];
             RegenerateGradients();
             UpdateFonts(Fonts.refName);
+            PushToMainSave(SaveDataPushType.UIScale);
         }
 
         //public static void 
@@ -421,6 +449,7 @@ namespace KC_Setup.Classes
             Theme_LightMode, // For the theme number / Light mode
             CurrentCustomPreset, // For the current custom
             AllCustomPresets, // For all of the custom
+            UIScale // Selected UI Scale option
         }
 
         public static void PushToMainSave(SaveDataPushType dataType) {
@@ -436,6 +465,10 @@ namespace KC_Setup.Classes
                 }
                 case SaveDataPushType.AllCustomPresets: {
                     // Code for all the custom presets
+                    break;
+                }
+                case SaveDataPushType.UIScale: {
+                    SaveManage.settings.selectedUIScaleIndex = UIScaleOption;
                     break;
                 }
             }

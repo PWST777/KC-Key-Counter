@@ -14,7 +14,8 @@ namespace KC_Setup.Classes
         [STAThread]
         static void Main() {
 
-            // Initialize saving system
+            // Initialize static classes
+            CursorManage.Initial();
             SaveManage.Initial();
 
             LowLevelKeyboardHook kbh = new LowLevelKeyboardHook();
