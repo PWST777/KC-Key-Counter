@@ -101,12 +101,19 @@ namespace KC_Setup
             confirmAction = _confirmAction;
 
             InitializeComponent();
+            InitialFunctions();
+        }
 
+        public void InitialFunctions() {
             InitialFormSetup();
-
             ManageMenuStripActions();
-
             InitializeObjects();
+            RefreshDPIScale();
+        }
+
+        public void RefreshDPIScale() {
+            if (DPIScale != Theme.UIScale)
+                RegenWithDPIScale();
         }
 
         public void InitialFormSetup() {
@@ -344,8 +351,8 @@ namespace KC_Setup
             Point positionHSL = new Point(TitleBounds.Width + 5, 161);
             objHSL.CR_Location = positionHSL;
 
-            objRGB.ChangeFont(Theme.Fonts.mainFont_8);
-            objHSL.ChangeFont(Theme.Fonts.mainFont_8);
+            objRGB.ChangeFont(Theme.Fonts.FontSelection.main_8);
+            objHSL.ChangeFont(Theme.Fonts.FontSelection.main_8);
 
             objRGB.Invalidate();
             objHSL.Invalidate();
@@ -363,7 +370,7 @@ namespace KC_Setup
             // Location + Points for the 1st Line
             var rgbLabel = Objects_ColorSelectForm.rgb_Label;
 
-            SizeF textSize = Theme.MeasureString(rgbLabel.Content, rgbLabel.font);
+            SizeF textSize = Theme.MeasureString(rgbLabel.Content, Theme.Fonts.GetFontUsingSelection(rgbLabel.font));
 
             int line1_startX = rgbLabel.CR_Location.X + (int)textSize.Width + 3;
             int line1_Y = rgbLabel.CR_Location.Y + 5;
@@ -380,7 +387,7 @@ namespace KC_Setup
             // Location + Points for the 2nd Line
             var hslLabel = Objects_ColorSelectForm.hsl_Label;
 
-            SizeF textSize2 = Theme.MeasureString(hslLabel.Content, hslLabel.font);
+            SizeF textSize2 = Theme.MeasureString(hslLabel.Content, Theme.Fonts.GetFontUsingSelection(hslLabel.font));
 
             int line2_startX = hslLabel.CR_Location.X + (int)textSize2.Width + 3;
             int line2_Y = hslLabel.CR_Location.Y + 5;

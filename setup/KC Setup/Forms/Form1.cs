@@ -16,6 +16,7 @@ namespace KC_Setup
         public List<CR_ToolStrip.OptionData> Theme_toolStripOptions;
         /**/ public List<CR_ToolStrip.OptionData> Theme_Themes_toolStripOptions;
         /*    */ public List<CR_ToolStrip.OptionData> Theme_Custom_toolStripOptions;
+        /**/ public List<CR_ToolStrip.OptionData> Theme_UIScale_toolStripOptions;
 
         public void ManageMenuStripActions() {
             File_toolStripOptions = new List<CR_ToolStrip.OptionData> {
@@ -29,10 +30,12 @@ namespace KC_Setup
 
             Theme_toolStripOptions = new List<CR_ToolStrip.OptionData> {
                 new CR_ToolStrip.OptionData("Mode: Dark", ChangeThemeMode, CR_ToolStrip.Option.OptionType.Normal, CR_ToolStrip.Option.Moddifiers.CtrlShift, Keys.T),
-                new CR_ToolStrip.OptionData("Themes", null, CR_ToolStrip.Option.OptionType.Expand)
+                new CR_ToolStrip.OptionData("Themes", null, CR_ToolStrip.Option.OptionType.Expand),
+                new CR_ToolStrip.OptionData("UI Scale", null, CR_ToolStrip.Option.OptionType.Expand)
             };
 
             GenerateCustomSkinNames_ToolStrip();
+            GenerateUIScale_ToolStrip();
         }
 
         public void GenerateCustomSkinNames_ToolStrip() {
@@ -63,6 +66,19 @@ namespace KC_Setup
             };
         }
 
+        public void GenerateUIScale_ToolStrip() {
+            Theme_UIScale_toolStripOptions = new List<CR_ToolStrip.OptionData>();
+
+            int selectedIndex = Theme.UIScaleOption;
+            for (int i = 0; i < Theme.ScalePresets.Count; i++) {
+                bool selected = (i == selectedIndex);
+                CR_ToolStrip.Option.OptionType selectedType = (selected) ? CR_ToolStrip.Option.OptionType.CheckboxChecked : CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
+                string presetName = (Theme.ScalePresets[i] * 100f).ToString("F0") + "%";
+                int def_i = i;
+                Theme_UIScale_toolStripOptions.Add(new CR_ToolStrip.OptionData(presetName, () => { ChangeDPIScale(def_i); }, selectedType));
+            }
+        }
+
         public static class Objects_Form1 {
             public static CR_MenuStrip menuStrip;
             public static CR_FormButtons formButtons;
@@ -79,6 +95,12 @@ namespace KC_Setup
         public void InitialFormSetup() {
             ManageMenuStripActions();
             InitializeObjects();
+            RefreshDPIScale();
+        }
+
+        public void RefreshDPIScale() {
+            if (DPIScale != Theme.UIScale)
+                RegenWithDPIScale();
         }
 
         public void InitializeObjects() {
@@ -109,6 +131,7 @@ namespace KC_Setup
             /**/ obj.options[4].openToolStrip.options[1].expandSections = Theme_Themes_toolStripOptions;
             /**/ obj.options[4].openToolStrip.options[1].InitExpansionSection(false);
             /*    */ obj.options[4].openToolStrip.options[1].expandSection.options[5].expandSections = Theme_Custom_toolStripOptions;
+            /**/ obj.options[4].openToolStrip.options[2].expandSections = Theme_UIScale_toolStripOptions;
 
             obj.Invalidate();
         }
@@ -135,20 +158,8 @@ namespace KC_Setup
             Theme.DrawFormBorder(e, this, Resources.Titles.Title);
         }
 
-        protected override void OnResize(EventArgs e) {
-            base.OnResize(e);
-
-            // Fade window in if minimized & faded out
-            if(Opacity <= 0 && WindowState == FormWindowState.Normal) {
-                WindowManager.RefocusWindow(this);
-            }
-        }
-
         public void ExitApp() {
-            Theme.UIScale = 1.5f;
-            Theme.InvalidateGraphic(Theme.ExtraInvalidationActions.ScaleUI);
-
-            //WindowManager.CloseWindow(this);
+            WindowManager.CloseWindow(this);
         }
 
         public void ChangeThemeMode() {
@@ -182,6 +193,20 @@ namespace KC_Setup
 
             if (index != -1) // Current custom color scheme preset
                 obj.options[0].type = CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
+        }
+
+        public void ChangeDPIScale(int index) {
+            Theme.UIScaleOption = index;
+            Theme.InvalidateGraphic(Theme.ExtraInvalidationActions.ScaleUI);
+
+            // Check the checkboxes
+            for(int i = 0; i < Theme.ScalePresets.Count; i++) {
+                if(i == index) {
+                    Objects_Form1.menuStrip.options[4].openToolStrip.options[2].expandSection.options[i].type = CR_ToolStrip.Option.OptionType.CheckboxChecked;
+                } else {
+                    Objects_Form1.menuStrip.options[4].openToolStrip.options[2].expandSection.options[i].type = CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
+                }
+            }
         }
 
         public void RenameCustomPreset() {

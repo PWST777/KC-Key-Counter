@@ -53,13 +53,22 @@ namespace KC_Setup
             stringRef = output;
 
             InitializeComponent();
-
-            InitialFormSetup();
-
-            ManageMenuStripActions();
-
-            InitializeObjects();
+            InitialFunctions();
         }
+
+        public void InitialFunctions() {
+            InitialFormSetup();
+            ManageMenuStripActions();
+            InitializeObjects();
+            RefreshDPIScale();
+        }
+
+
+        public void RefreshDPIScale() {
+            if (DPIScale != Theme.UIScale)
+                RegenWithDPIScale();
+        }
+
 
         public void InitialFormSetup() {
             BackColor = Theme.ColorScheme.BackColor;

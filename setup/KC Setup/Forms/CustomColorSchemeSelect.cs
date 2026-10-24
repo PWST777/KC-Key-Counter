@@ -97,8 +97,22 @@ namespace KC_Setup.Forms
             stringRef = startName;
 
             InitializeComponent();
-            InitialFormSetup();
+            InitialFunctions();
         }
+
+        public void InitialFunctions() {
+            InitialFormSetup();
+            ManageMenuStripActions();
+            InitializeObjects();
+            RefreshDPIScale();
+        }
+
+        
+        public void RefreshDPIScale() {
+            if (DPIScale != Theme.UIScale)
+                RegenWithDPIScale();
+        }
+
 
         public void InitialFormSetup() {
             d_backColor = Theme.selectedCustom.backColor_Dark.ToColor();
@@ -113,9 +127,6 @@ namespace KC_Setup.Forms
             for (int i = 0; i < historyCap; i++) { // Fill up color history with the start color
                 colorHistory.Add(placeholder);
             }
-
-            ManageMenuStripActions();
-            InitializeObjects();
         }
 
         public void InitializeObjects() {
@@ -339,16 +350,16 @@ namespace KC_Setup.Forms
             obj2.BringToFront();
 
             Point position = new Point(6, TitleBounds.Height + 5);
-            obj.Location = position;
+            obj.CR_Location = position;
 
             Point position2 = new Point((TitleBounds.Width / 2) + 6, TitleBounds.Height + 5);
-            obj2.Location = position2;
+            obj2.CR_Location = position2;
 
             Size size = new Size((TitleBounds.Width / 2) - 7, Height - TitleBounds.Height - 10);
-            obj.Size = size;
+            obj.CR_Size = size;
 
             Size size2 = new Size((TitleBounds.Width / 2) - 7, Height - TitleBounds.Height - 10);
-            obj2.Size = size2;
+            obj2.CR_Size = size2;
 
             obj.UseCustomColorScheme = true;
             obj.drawBackground = true;
@@ -526,11 +537,14 @@ namespace KC_Setup.Forms
             Graphics g = e.Graphics;
 
             // Draw background for the preview panels
-            Rectangle dark_area = new Rectangle(4, TitleBounds.Height + 5, (TitleBounds.Width / 2) - 2, Height - TitleBounds.Height - 8);
+            Rectangle _TitleBounds = new Rectangle((int)(TitleBounds.X * DPIScale), (int)(TitleBounds.Y * DPIScale),
+                (int)(TitleBounds.Width * DPIScale), (int)(TitleBounds.Height * DPIScale));
+
+            Rectangle dark_area = new Rectangle(4, _TitleBounds.Height + 5, (_TitleBounds.Width / 2) - 2, Height - _TitleBounds.Height - 8);
             using (SolidBrush sb = new SolidBrush(d_backColor))
                 g.FillRectangle(sb, dark_area);
 
-            Rectangle light_area = new Rectangle((TitleBounds.Width / 2) + 4, TitleBounds.Height + 5, (TitleBounds.Width / 2) - 3, Height - TitleBounds.Height - 8);
+            Rectangle light_area = new Rectangle((_TitleBounds.Width / 2) + 4, _TitleBounds.Height + 5, (_TitleBounds.Width / 2) - 3, Height - _TitleBounds.Height - 8);
             using (SolidBrush sb2 = new SolidBrush(l_backColor))
                 g.FillRectangle(sb2, light_area);
 
