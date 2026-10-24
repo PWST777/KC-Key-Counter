@@ -32,4 +32,9 @@ This is the side of the circuit that can control the circuit without using the k
 ## WinForms / Computer Setup Side  
 This section is not finished at the moment due to the lack of a finished version of the WinFomrs side of this project (coming soon tho i promise)
 
-##
+## Documentation  
+These are all the documents avaliable about the KC Key Counter project: (none exist yet, these need to be made)  
+- Full circuit setup guide
+- Troubleshooting guide
+- ESP32 side technical documentation
+- Setup / Desktop side technical documentation
