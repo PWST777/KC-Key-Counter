@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.Win32;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -21,7 +22,8 @@ namespace KC_Setup.Classes
             Define_ColorSchemePreset("Gt Gato", 10, 20, 5,   150, 255, 130,   217, 255, 210,   36, 93, 19),
             Define_ColorSchemePreset("Wr Fire", 20, 8, 3,   255, 140, 50,   255, 222, 207,   80, 20, 13),
             Define_ColorSchemePreset("Cl Ash", 24, 24, 24,   180, 180, 180,   220, 220, 210,   70, 70, 70),
-            Define_ColorSchemePreset("Ox Pure", 16, 16, 16,   240, 240, 240,   230, 230, 225,   40, 40, 40)
+            Define_ColorSchemePreset("Ox Pure", 16, 16, 16,   240, 240, 240,   230, 230, 225,   40, 40, 40),
+            GenerateWindowsAccentColorScheme()
         };
 
         public static List<float> ScalePresets = new List<float> {
@@ -222,12 +224,46 @@ namespace KC_Setup.Classes
 
         public static void UpdateDPIScale() {
             UIScale = ScalePresets[UIScaleOption];
+
+            Graphic.outlineSize = UIScale;
+            ChangeBackColor(BackColor);
+            ChangeForeColor(ForeColor);
+
             RegenerateGradients();
             UpdateFonts(Fonts.refName);
             PushToMainSave(SaveDataPushType.UIScale);
         }
 
-        //public static void 
+        public static ColorSchemePreset GenerateWindowsAccentColorScheme() {
+            Color baseColor = GetWindowsAccentColor();
+
+            float h, s, l;
+            RGBToHSL(baseColor, out h, out s, out l);
+
+            ColorSchemePreset csp = new ColorSchemePreset();
+            csp.backColor_Dark = new ColorSchemePreset.ColorS(HSLToRBG(h, s, 0.04f));
+            csp.foreColor_Dark = new ColorSchemePreset.ColorS(HSLToRBG(h, s, 0.54f));
+            csp.backColor_Light = new ColorSchemePreset.ColorS(HSLToRBG(h, s, 0.90f));
+            csp.foreColor_Light = new ColorSchemePreset.ColorS(HSLToRBG(h, s, 0.23f));
+            csp.name = "Windows Accent Colors";
+
+            return csp;
+        }
+
+        public static Color GetWindowsAccentColor() {
+            if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240)) {
+                try {
+                    using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\DWM");
+                    if (key?.GetValue("AccentColor") is int dword) {
+                        return Color.FromArgb(
+                            (byte)(dword & 0xFF),
+                            (byte)((dword >> 8) & 0xFF),
+                            (byte)((dword >> 16) & 0xFF));
+                    }
+                } catch { /* do not crash */ }
+            }
+            return Color.FromArgb(0, 120, 215);
+        }
 
         public static void DrawFormBorder(PaintEventArgs e, Form form, Image? cornerLogo, float sizeCoef = 1f) {
             Graphics g = e.Graphics;
@@ -492,6 +528,10 @@ namespace KC_Setup.Classes
             [JsonPropertyName("B")] public byte B { get; set; }
 
             public ColorS() { }
+
+            public ColorS(Color c) {
+                R = c.R; G = c.G; B = c.B;
+            }
 
             public ColorS(byte _R, byte _G, byte _B) {
                 R = _R; G = _G; B = _B;
