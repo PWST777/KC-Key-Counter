@@ -31,7 +31,7 @@ namespace KC_Setup
             Theme_toolStripOptions = new List<CR_ToolStrip.OptionData> {
                 new CR_ToolStrip.OptionData("Mode: Dark", ChangeThemeMode, CR_ToolStrip.Option.OptionType.Normal, CR_ToolStrip.Option.Moddifiers.CtrlShift, Keys.T),
                 new CR_ToolStrip.OptionData("Themes", null, CR_ToolStrip.Option.OptionType.Expand),
-                new CR_ToolStrip.OptionData("UI Scale", null, CR_ToolStrip.Option.OptionType.Expand)
+                new CR_ToolStrip.OptionData("UI Scale", null, CR_ToolStrip.Option.OptionType.Expand),
             };
 
             GenerateCustomSkinNames_ToolStrip();
@@ -130,7 +130,7 @@ namespace KC_Setup
             obj.options[4].openToolStrip.ChangeOptions(Theme_toolStripOptions);
             /**/ obj.options[4].openToolStrip.options[1].expandSections = Theme_Themes_toolStripOptions;
             /**/ obj.options[4].openToolStrip.options[1].InitExpansionSection(false);
-            /*    */ obj.options[4].openToolStrip.options[1].expandSection.options[5].expandSections = Theme_Custom_toolStripOptions;
+            /*    */ obj.options[4].openToolStrip.options[1].expandSection.options[Theme.ColorPresets.Count].expandSections = Theme_Custom_toolStripOptions;
             /**/ obj.options[4].openToolStrip.options[2].expandSections = Theme_UIScale_toolStripOptions;
 
             obj.Invalidate();
@@ -210,17 +210,17 @@ namespace KC_Setup
         }
 
         public void RenameCustomPreset() {
-            bool checkedBox = Objects_Form1.menuStrip.options[4].openToolStrip.options[1].expandSection.options[5].expandSection.options[0].type == CR_ToolStrip.Option.OptionType.CheckboxChecked;
+            bool checkedBox = Objects_Form1.menuStrip.options[4].openToolStrip.options[1].expandSection.options[Theme.ColorPresets.Count].expandSection.options[0].type == CR_ToolStrip.Option.OptionType.CheckboxChecked;
             if (checkedBox) {
                 Theme.ChangeCustomPresetName(OnCustomNameRecieve);
             } else {
                 ChangeThemeNumber(-1);
-                Objects_Form1.menuStrip.options[4].openToolStrip.options[1].expandSection.options[5].expandSection.options[0].type = CR_ToolStrip.Option.OptionType.CheckboxChecked;
+                Objects_Form1.menuStrip.options[4].openToolStrip.options[1].expandSection.options[Theme.ColorPresets.Count].expandSection.options[0].type = CR_ToolStrip.Option.OptionType.CheckboxChecked;
             }
         }
 
         public void OnCustomNameRecieve(string recieved) {
-            Objects_Form1.menuStrip.options[4].openToolStrip.options[1].expandSection.options[5].expandSection.options[0].Content = recieved;
+            Objects_Form1.menuStrip.options[4].openToolStrip.options[1].expandSection.options[Theme.ColorPresets.Count].expandSection.options[0].Content = recieved;
             Theme.selectedCustom.name = recieved;
         }
 
