@@ -289,7 +289,9 @@ namespace KC_Setup.Forms
 
             obj.BringToFront();
 
-            Point position = new Point(TitleBounds.Width + 4, 73);
+            int s_offset = (int)(UIScale + 0.5f);
+
+            Point position = new Point(TitleBounds.Width + s_offset + 3, 73);
             obj.CR_Location = position;
 
             Size size = new Size(Width - TitleBounds.Width - 10, Height - 78);
@@ -595,7 +597,7 @@ namespace KC_Setup.Forms
         public void ConfirmSelection() {
             // Update the custom name & the Form1 object that holds it
             string newName = Objects_CustomColorSchemeSelect.inputTextBox.text;
-            Objects_Form1.menuStrip.options[4].openToolStrip.options[1].expandSection.options[5].expandSection.options[0].Content = newName;
+            Objects_Form1.menuStrip.options[4].openToolStrip.options[1].expandSection.options[Theme.ColorPresets.Count].expandSection.options[0].Content = newName;
 
             byte r1 = d_backColor.R; byte g1 = d_backColor.G; byte b1 = d_backColor.B;
             byte r2 = d_foreColor.R; byte g2 = d_foreColor.G; byte b2 = d_foreColor.B;
