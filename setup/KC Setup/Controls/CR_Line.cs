@@ -25,14 +25,21 @@ namespace KC_Setup.Controls
         }
 
         public CR_Line(params PointF[] _points) {
-            points = _points;
-            pointsDraw = _points;
+            ChangePoints(_points);
             StartFunctions(); 
         }
 
         public void ChangePoints(params PointF[] _points) {
-            points = _points;
-            pointsDraw = _points;
+            // You need manual assignment otherwise the arrays r gonna point back to the same chunk of memory
+            int length = _points.Length;
+            points = new PointF[length];
+            pointsDraw = new PointF[length];
+
+            for (int i = 0; i < _points.Length; i++) {
+                points[i] = _points[i];
+                pointsDraw[i] = _points[i];
+            }
+
             CalculateBounds();
             Invalidate();
         }
@@ -81,6 +88,7 @@ namespace KC_Setup.Controls
             Location = new Point(Location.X - offset, Location.Y - offset);
 
             for (int i = 0; i < points.Length; i++) {
+
                 // Add DPI Scale
                 PointF current = new PointF(points[i].X * DPIScale, points[i].Y * DPIScale);
 

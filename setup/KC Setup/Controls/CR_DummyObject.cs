@@ -33,8 +33,8 @@ namespace KC_Setup.Controls
             int unitSize = (int)(21 * DPIScale);
 
             // Repeated use objects
-            Pen forePen = new Pen(foreColor, 1f);
-            Pen forePen_35 = new Pen(Color.FromArgb(100, foreColor), 1f);
+            Pen forePen = new Pen(foreColor, Theme.Graphic.outlineSize);
+            Pen forePen_35 = new Pen(Color.FromArgb(100, foreColor), Theme.Graphic.outlineSize);
             SolidBrush back_35 = new SolidBrush(Color.FromArgb(100, backColor));
             LinearGradientBrush horizontal_200 = new LinearGradientBrush(new PointF(0, 0), new PointF(200, 0), backColor, foreColor);
             LinearGradientBrush vertical_50 = new LinearGradientBrush(new PointF(0, 0), new PointF(0, 50), backColor, foreColor);

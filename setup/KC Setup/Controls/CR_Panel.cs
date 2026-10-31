@@ -62,7 +62,7 @@ namespace KC_Setup.Controls
                 using (LinearGradientBrush lgb = new LinearGradientBrush(new Point(0, 0), new Point(0, 600), Custom_BackColor, Custom_ForeColor))
                     g.FillRectangle(lgb, bounds);
 
-                using (Pen pen = new Pen(Custom_ForeColor, 1f))
+                using (Pen pen = new Pen(Custom_ForeColor, Theme.Graphic.outlineSize))
                     g.DrawRectangle(pen, bounds);
             } else {
                 if (drawBackground) { g.FillRectangle(Theme.Graphic.foreBrush, new Rectangle(0, 0, Width, Height)); }
@@ -77,7 +77,7 @@ namespace KC_Setup.Controls
                 Point p2 = new Point(12 + (int)gapSize, 8);
 
                 if (UseCustomColorScheme) { // Custom color scheme
-                    using (Pen pen = new Pen(Custom_BackColor, 1f))
+                    using (Pen pen = new Pen(Custom_BackColor, Theme.Graphic.outlineSize))
                         g.DrawLine(pen, p1, p2);
                 } else {
                     g.DrawLine(Theme.Graphic.backPen, p1, p2);

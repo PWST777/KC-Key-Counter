@@ -52,6 +52,8 @@ namespace KC_Setup.Controls
 
         public float DPIScale = 1f;
 
+        public int nestingLevel = 0;
+
         public void ChangeOptions(List<string> optionList) {
             ClearOptions();
             foreach (string option in optionList) {
@@ -139,7 +141,7 @@ namespace KC_Setup.Controls
             public Keys keyShort;
             public bool dummy;
 
-            private readonly CR_ToolStrip parentRef;
+            public CR_ToolStrip parentRef;
 
             public Option(CR_ToolStrip parent, string content) {
                 parentRef = parent;
@@ -197,6 +199,8 @@ namespace KC_Setup.Controls
                 Classes.ToolStripManager.AddToolStrip(ref expandSection, parentRef.controlForm);
                 parentRef.controlForm.Controls.Add(expandSection);
                 expandSection.BringToFront();
+
+                expandSection.nestingLevel = parentRef.nestingLevel + 1;
 
                 CalculateExpandSectionParams();
 
