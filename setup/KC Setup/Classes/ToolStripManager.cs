@@ -61,8 +61,12 @@ namespace KC_Setup.Classes
         // 3 - We make the final click verdict
         public static void ClickVerdict() {
             if(expand) {
-                callSource.ExpandSection(); }
-            else {
+                // Close any other expansions open at that level
+                int nestLevel = callSource.parentRef.nestingLevel;
+                CloseAllStrips(nestLevel);
+
+                callSource.ExpandSection();
+            } else {
                 CloseAllStrips();
             }
 
@@ -70,8 +74,9 @@ namespace KC_Setup.Classes
             callSource = null;
         }
 
-        public static void CloseAllStrips() {
+        public static void CloseAllStrips(int closeLevel = -1) {
             foreach(CR_ToolStrip strip in allToolStrips) {
+                if(strip.nestingLevel > closeLevel)
                 strip.HideToolStrip();
             }
         }
@@ -84,6 +89,6 @@ namespace KC_Setup.Classes
             return toolStripRefrences;
         }
 
-        // TODO: add priority level to ToolStrips so they can be closed correctly (if 2 are on the same level, they should not have the option to both be open)
+        // TODO: add backgrounds and high contrast mode
     }
 }
