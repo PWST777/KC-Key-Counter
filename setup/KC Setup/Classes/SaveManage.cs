@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using static KC_Setup.Classes.Theme.ColorScheme;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using static System.Windows.Forms.Design.AxImporter;
 
@@ -54,11 +55,16 @@ namespace KC_Setup.Classes
 
         public static void PushSettingData() {
             int selectedPreset = settings.selectedSkinIndex;
-            Theme.ColorScheme.Mode lightMode = (settings.LightTheme) ? Theme.ColorScheme.Mode.Light : Theme.ColorScheme.Mode.Dark;
+            Theme.ColorScheme.DisplayedModes selectedMode = (Theme.ColorScheme.DisplayedModes)settings.themeMode;
+
+            Theme.ChangeThemeMode(selectedMode);
+
+            Theme.currentSelectedPreset = selectedPreset;
+            Theme.ChangeThemeIndex(selectedPreset);
+
             Theme.selectedCustom = settings.currentCustomPreset;
             // Add the system for all the custom presets loaded in the list
-
-            Theme.ColorScheme.SetColorTheme(selectedPreset, lightMode);
+            Theme.HighContrast = settings.highContrast;
 
             Theme.UIScaleOption = settings.selectedUIScaleIndex;
             Theme.InvalidateGraphic(Theme.ExtraInvalidationActions.ScaleUI);
@@ -68,11 +74,12 @@ namespace KC_Setup.Classes
 
     public class Settings {
         [JsonPropertyName("skinIndex")] public int selectedSkinIndex { get; set; }
-        [JsonPropertyName("lightTheme")] public bool LightTheme { get; set; }
+        [JsonPropertyName("theme")] public int themeMode { get; set; }
         [JsonPropertyName("currentCustomColorPreset")] public ColorSchemePreset currentCustomPreset { get; set; } =
             Theme.Define_ColorSchemePreset("Custom Preset", 20, 5, 14,   255, 100, 180,   255, 210, 230,   104, 31, 64);
         [JsonPropertyName("allCustomColorPresets")] public List<ColorSchemePreset> definedCustomSystems { get; set; }
-        [JsonPropertyName("uiScaleOption")] public int selectedUIScaleIndex { get; set; }
+        [JsonPropertyName("uiScaleOption")] public int selectedUIScaleIndex { get; set; } = 1;
+        [JsonPropertyName("highContrast")] public bool highContrast { get; set; } = false;
 
         public void SaveToFile() {
             // This gotta be redifined everytime we serialized cuz idk we can't be civilized people ;-;

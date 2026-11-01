@@ -5,6 +5,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Linq;
+using System.Reflection;
 using System.Security.Policy;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -48,13 +49,25 @@ namespace KC_Setup.Classes
         public static int currentSelectedPreset;
         public static Mode theme;
 
+        public static bool HighContrast;
+
         public static class ColorScheme {
+
+            public enum DisplayedModes {
+                System_Default,
+                Dark,
+                Light
+            }
+
             public enum Mode {
                 Dark,
                 Light
             }
 
-            public static Mode themeMode = Mode.Dark;
+            public static DisplayedModes tMode = DisplayedModes.System_Default;
+            public static Mode systemDefault = GetWindowsTheme();
+
+            public static Mode themeMode = systemDefault;
             public static int selectedPreset = 0;
 
             public static Color BackColor = Color.FromArgb(4, 17, 20); // Dark: 4, 17, 20 | Light: 212, 251, 255
@@ -87,6 +100,11 @@ namespace KC_Setup.Classes
 
                 currentSelectedPreset = ThemeNumber;
                 theme = ThemeMode;
+
+                if (HighContrast) { 
+                    ApplyHighContrast(ref BackColor); 
+                    ApplyHighContrast(ref ForeColor); 
+                }
 
                 ChangeBackColor(BackColor);
                 ChangeForeColor(ForeColor);
@@ -141,6 +159,14 @@ namespace KC_Setup.Classes
             public static LinearGradientBrush vertical_600 = new LinearGradientBrush(start, new PointF(0, 600 * UIScale), ColorScheme.BackColor, ColorScheme.ForeColor);
         }
 
+        public static void ApplyHighContrast(ref Color color) {
+            float h, s, l;
+            RGBToHSL(color, out h, out s, out l);
+            if (l >= 0.5f) l += (1f - l) / 2f;
+            else if (l < 0.5f) l /= 2f;
+            color = HSLToRBG(h, s, l);
+        }
+
         public static void ChangeBackColor(Color back) {
             float outS = Graphic.outlineSize;
             ColorScheme.BackColor = back;
@@ -153,6 +179,8 @@ namespace KC_Setup.Classes
 
             Graphic.backPen_35 = new Pen(Color.FromArgb(100, back), outS);
             Graphic.backBrush_35 = new SolidBrush(Color.FromArgb(100, back));
+
+            DigitalRain.RenderOpacityBrushes(back);
         }
 
         public static void ChangeForeColor(Color fore) {
@@ -167,6 +195,8 @@ namespace KC_Setup.Classes
 
             Graphic.forePen_35 = new Pen(Color.FromArgb(100, fore), outS);
             Graphic.foreBrush_35 = new SolidBrush(Color.FromArgb(100, fore));
+
+            DigitalRain.RenderCharacters(fore);
         }
 
         public static void UpdateFonts(string reference) {
@@ -175,10 +205,23 @@ namespace KC_Setup.Classes
             Fonts.mainFont_12 = new Font(reference, 12 * UIScale);
         }
 
-        public static void ChangeThemeMode(ColorScheme.Mode themeMode) {
+        public static Mode DisplayedMode_toMode(DisplayedModes theme) {
+            switch(theme) {
+                case DisplayedModes.Dark: return Mode.Dark;
+                case DisplayedModes.Light: return Mode.Light;
+                default: return systemDefault;
+            }
+        }
+
+        public static void ChangeThemeMode(Mode themeMode) {
             SetThemeMode(themeMode);
             InvalidateGraphic();
             PushToMainSave(SaveDataPushType.Theme_LightMode);
+        }
+
+        public static void ChangeThemeMode(DisplayedModes themeMode) {
+            tMode = themeMode;
+            ChangeThemeMode(DisplayedMode_toMode(themeMode));
         }
 
         public static void ChangeThemeIndex(int index) {
@@ -222,16 +265,25 @@ namespace KC_Setup.Classes
             }
         }
 
+        public static void SetOutlineSize() {
+            float finalOutSize = UIScale;
+            if (HighContrast) { finalOutSize *= 1.25f; finalOutSize++; }
+            Graphic.outlineSize = finalOutSize;
+        }
+
         public static void UpdateDPIScale() {
             UIScale = ScalePresets[UIScaleOption];
 
-            Graphic.outlineSize = UIScale;
-            ChangeBackColor(BackColor);
-            ChangeForeColor(ForeColor);
+            SetOutlineSize();
+            SetThemeNumber(selectedPreset);
 
-            RegenerateGradients();
             UpdateFonts(Fonts.refName);
             PushToMainSave(SaveDataPushType.UIScale);
+        }
+
+        public static void UpdateHighContrastMode() {
+            InvalidateGraphic(ExtraInvalidationActions.ScaleUI);
+            PushToMainSave(SaveDataPushType.HighContrast);
         }
 
         public static ColorSchemePreset GenerateWindowsAccentColorScheme() {
@@ -264,6 +316,20 @@ namespace KC_Setup.Classes
             }
             return Color.FromArgb(0, 120, 215);
         }
+
+        public static Mode GetWindowsTheme() {
+            if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240)) {
+                try {
+                    using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+                    if (key?.GetValue("AppsUseLightTheme") is int value)
+                        return value == 0 ? Mode.Dark : Mode.Light;
+                }
+                catch { /* do not crash */ }
+            }
+
+            return Mode.Dark;
+        }
+
 
         public static void DrawFormBorder(PaintEventArgs e, Form form, Image? cornerLogo, float sizeCoef = 1f) {
             Graphics g = e.Graphics;
@@ -485,14 +551,15 @@ namespace KC_Setup.Classes
             Theme_LightMode, // For the theme number / Light mode
             CurrentCustomPreset, // For the current custom
             AllCustomPresets, // For all of the custom
-            UIScale // Selected UI Scale option
+            UIScale, // Selected UI Scale option
+            HighContrast // High contrast option was changed
         }
 
         public static void PushToMainSave(SaveDataPushType dataType) {
             switch(dataType) {
                 case SaveDataPushType.Theme_LightMode: {
                     SaveManage.settings.selectedSkinIndex = Theme.currentSelectedPreset;
-                    SaveManage.settings.LightTheme = (Theme.theme == Mode.Light);
+                    SaveManage.settings.themeMode = (int)tMode;
                     break;
                 }
                 case SaveDataPushType.CurrentCustomPreset: {
@@ -505,6 +572,10 @@ namespace KC_Setup.Classes
                 }
                 case SaveDataPushType.UIScale: {
                     SaveManage.settings.selectedUIScaleIndex = UIScaleOption;
+                    break;
+                }
+                case SaveDataPushType.HighContrast: {
+                    SaveManage.settings.highContrast = HighContrast;
                     break;
                 }
             }
