@@ -88,7 +88,5 @@ namespace KC_Setup.Classes
         public static List<Form> GetAllReferences() {
             return toolStripRefrences;
         }
-
-        // TODO: add backgrounds and high contrast mode
     }
 }

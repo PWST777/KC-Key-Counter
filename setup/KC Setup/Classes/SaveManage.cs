@@ -64,6 +64,10 @@ namespace KC_Setup.Classes
 
             Theme.selectedCustom = settings.currentCustomPreset;
             // Add the system for all the custom presets loaded in the list
+
+            Theme.currentBkgMode = (Theme.BackgroundTypes)settings.backgroundMode;
+            Theme.UpdateAllBackgrounds();
+
             Theme.HighContrast = settings.highContrast;
 
             Theme.UIScaleOption = settings.selectedUIScaleIndex;
@@ -79,6 +83,7 @@ namespace KC_Setup.Classes
             Theme.Define_ColorSchemePreset("Custom Preset", 20, 5, 14,   255, 100, 180,   255, 210, 230,   104, 31, 64);
         [JsonPropertyName("allCustomColorPresets")] public List<ColorSchemePreset> definedCustomSystems { get; set; }
         [JsonPropertyName("uiScaleOption")] public int selectedUIScaleIndex { get; set; } = 1;
+        [JsonPropertyName("background")] public int backgroundMode { get; set; } = 0;
         [JsonPropertyName("highContrast")] public bool highContrast { get; set; } = false;
 
         public void SaveToFile() {

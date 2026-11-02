@@ -51,6 +51,14 @@ namespace KC_Setup.Classes
 
         public static bool HighContrast;
 
+        public static readonly int bkgTypesCount = 2; // Count of the enum below cuz idk how else I should do this 3:
+        public enum BackgroundTypes {
+            Solid_Color,
+            Digital_Rain
+        }
+
+        public static BackgroundTypes currentBkgMode = BackgroundTypes.Solid_Color;
+
         public static class ColorScheme {
 
             public enum DisplayedModes {
@@ -265,6 +273,15 @@ namespace KC_Setup.Classes
             }
         }
 
+        public static void UpdateAllBackgrounds() {
+            // Invalidate all forms and controls
+            foreach (AdvancedForm form in Application.OpenForms) {
+                form.backMode = currentBkgMode;
+                form.OnBackgroundChanged();
+                form.BackColor = ColorScheme.BackColor;
+            }
+        }
+
         public static void SetOutlineSize() {
             float finalOutSize = UIScale;
             if (HighContrast) { finalOutSize *= 1.25f; finalOutSize++; }
@@ -274,10 +291,10 @@ namespace KC_Setup.Classes
         public static void UpdateDPIScale() {
             UIScale = ScalePresets[UIScaleOption];
 
+            UpdateFonts(Fonts.refName);
             SetOutlineSize();
             SetThemeNumber(selectedPreset);
 
-            UpdateFonts(Fonts.refName);
             PushToMainSave(SaveDataPushType.UIScale);
         }
 
@@ -552,6 +569,7 @@ namespace KC_Setup.Classes
             CurrentCustomPreset, // For the current custom
             AllCustomPresets, // For all of the custom
             UIScale, // Selected UI Scale option
+            Background, // Background changed
             HighContrast // High contrast option was changed
         }
 
@@ -572,6 +590,10 @@ namespace KC_Setup.Classes
                 }
                 case SaveDataPushType.UIScale: {
                     SaveManage.settings.selectedUIScaleIndex = UIScaleOption;
+                    break;
+                }
+                case SaveDataPushType.Background: {
+                    SaveManage.settings.backgroundMode = (int)currentBkgMode;
                     break;
                 }
                 case SaveDataPushType.HighContrast: {
