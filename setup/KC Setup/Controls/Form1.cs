@@ -17,6 +17,7 @@ namespace KC_Setup
         /**/ public List<CR_ToolStrip.OptionData> Theme_Themes_toolStripOptions;
         /*    */ public List<CR_ToolStrip.OptionData> Theme_Custom_toolStripOptions;
         /**/ public List<CR_ToolStrip.OptionData> Theme_UIScale_toolStripOptions;
+        /**/ public List<CR_ToolStrip.OptionData> Theme_Background_toolStripOptions;
 
         public void ManageMenuStripActions() {
             File_toolStripOptions = new List<CR_ToolStrip.OptionData> {
@@ -29,8 +30,10 @@ namespace KC_Setup
             };
 
             GenerateTheme_ToolStrip();
+
             GenerateCustomSkinNames_ToolStrip();
             GenerateUIScale_ToolStrip();
+            GenerateBackgroundTypes_ToolStrip();
         }
 
         public void GenerateTheme_ToolStrip() {
@@ -43,6 +46,7 @@ namespace KC_Setup
 
             Theme_toolStripOptions.Add(new CR_ToolStrip.OptionData("Themes", null, CR_ToolStrip.Option.OptionType.Expand));
             Theme_toolStripOptions.Add(new CR_ToolStrip.OptionData("UI Scale", null, CR_ToolStrip.Option.OptionType.Expand));
+            Theme_toolStripOptions.Add(new CR_ToolStrip.OptionData("Background", null, CR_ToolStrip.Option.OptionType.Expand));
 
             // High contrast mode
             CR_ToolStrip.Option.OptionType hc_option = Theme.HighContrast ? CR_ToolStrip.Option.OptionType.CheckboxChecked : CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
@@ -91,6 +95,18 @@ namespace KC_Setup
             }
         }
 
+        public void GenerateBackgroundTypes_ToolStrip() {
+            Theme_Background_toolStripOptions = new List<CR_ToolStrip.OptionData>();
+            int selectedIndex = (int)Theme.currentBkgMode;
+            for (int i = 0; i < Theme.bkgTypesCount; i++) {
+                bool selected = (i == selectedIndex);
+                CR_ToolStrip.Option.OptionType selectedType = (selected) ? CR_ToolStrip.Option.OptionType.CheckboxChecked : CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
+                string presetName = ((Theme.BackgroundTypes)i).ToString().Replace('_', ' ');
+                int def_i = i;
+                Theme_Background_toolStripOptions.Add(new CR_ToolStrip.OptionData(presetName, () => { ChangeBackground(def_i); }, selectedType));
+            }
+        }
+
         public static class Objects_Form1 {
             public static CR_MenuStrip menuStrip;
             public static CR_FormButtons formButtons;
@@ -108,6 +124,8 @@ namespace KC_Setup
             ManageMenuStripActions();
             InitializeObjects();
             RefreshDPIScale();
+
+            GlowPatternGenerator.Restart();
         }
 
         public void RefreshDPIScale() {
@@ -144,6 +162,7 @@ namespace KC_Setup
             /**/ obj.options[4].openToolStrip.options[1].InitExpansionSection(false);
             /*    */ obj.options[4].openToolStrip.options[1].expandSection.options[Theme.ColorPresets.Count].expandSections = Theme_Custom_toolStripOptions;
             /**/ obj.options[4].openToolStrip.options[2].expandSections = Theme_UIScale_toolStripOptions;
+            /**/ obj.options[4].openToolStrip.options[3].expandSections = Theme_Background_toolStripOptions;
 
             obj.Invalidate();
         }
@@ -168,6 +187,8 @@ namespace KC_Setup
         protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
             Theme.DrawFormBorder(e, this, Resources.Titles.Title);
+
+            e.Graphics.DrawImage(GlowPatternGenerator.render, new PointF(200, 200));
         }
 
         public void ExitApp() {
@@ -224,13 +245,28 @@ namespace KC_Setup
             }
         }
 
+        public void ChangeBackground(int index) {
+            Theme.currentBkgMode = (Theme.BackgroundTypes)index;
+            Theme.UpdateAllBackgrounds();
+            Theme.PushToMainSave(Theme.SaveDataPushType.Background);
+
+            // Check the checkboxes
+            for (int i = 0; i < Theme.bkgTypesCount; i++) {
+                if (i == index) {
+                    Objects_Form1.menuStrip.options[4].openToolStrip.options[3].expandSection.options[i].type = CR_ToolStrip.Option.OptionType.CheckboxChecked;
+                } else {
+                    Objects_Form1.menuStrip.options[4].openToolStrip.options[3].expandSection.options[i].type = CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
+                }
+            }
+        }
+
         public void ToggleHighContrast() {
             Theme.HighContrast = !Theme.HighContrast;
             Theme.UpdateHighContrastMode();
 
             // Change high contrast toggle
             CR_ToolStrip.Option.OptionType checkType = Theme.HighContrast ? CR_ToolStrip.Option.OptionType.CheckboxChecked : CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
-            Objects_Form1.menuStrip.options[4].openToolStrip.options[3].type = checkType;
+            Objects_Form1.menuStrip.options[4].openToolStrip.options[4].type = checkType;
         }
 
         public void RenameCustomPreset() {
