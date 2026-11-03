@@ -17,6 +17,7 @@ namespace KC_Setup
         /**/ public List<CR_ToolStrip.OptionData> Theme_Themes_toolStripOptions;
         /*    */ public List<CR_ToolStrip.OptionData> Theme_Custom_toolStripOptions;
         /**/ public List<CR_ToolStrip.OptionData> Theme_UIScale_toolStripOptions;
+        /**/ public List<CR_ToolStrip.OptionData> Theme_Background_toolStripOptions;
 
         public void ManageMenuStripActions() {
             File_toolStripOptions = new List<CR_ToolStrip.OptionData> {
@@ -28,17 +29,32 @@ namespace KC_Setup
                 new CR_ToolStrip.OptionData("Redo", null, CR_ToolStrip.Option.OptionType.Expand, CR_ToolStrip.Option.Moddifiers.Ctrl, Keys.Y)
             };
 
-            Theme_toolStripOptions = new List<CR_ToolStrip.OptionData> {
-                new CR_ToolStrip.OptionData("Mode: Dark", ChangeThemeMode, CR_ToolStrip.Option.OptionType.Normal, CR_ToolStrip.Option.Moddifiers.CtrlShift, Keys.T),
-                new CR_ToolStrip.OptionData("Themes", null, CR_ToolStrip.Option.OptionType.Expand),
-                new CR_ToolStrip.OptionData("UI Scale", null, CR_ToolStrip.Option.OptionType.Expand),
-            };
+            GenerateTheme_ToolStrip();
 
             GenerateCustomSkinNames_ToolStrip();
             GenerateUIScale_ToolStrip();
+            GenerateBackgroundTypes_ToolStrip();
+        }
+
+        public void GenerateTheme_ToolStrip() {
+            Theme_toolStripOptions = new List<CR_ToolStrip.OptionData>();
+
+            // Theme mode name
+            string modeName = (Theme.ColorScheme.tMode == Theme.ColorScheme.DisplayedModes.Dark) ? "Mode: Dark" :
+                (Theme.ColorScheme.tMode == Theme.ColorScheme.DisplayedModes.Light) ? "Mode: Light" : "Mode: System";
+            Theme_toolStripOptions.Add(new CR_ToolStrip.OptionData(modeName, ChangeThemeMode, CR_ToolStrip.Option.OptionType.Normal, CR_ToolStrip.Option.Moddifiers.CtrlShift, Keys.T));
+
+            Theme_toolStripOptions.Add(new CR_ToolStrip.OptionData("Themes", null, CR_ToolStrip.Option.OptionType.Expand));
+            Theme_toolStripOptions.Add(new CR_ToolStrip.OptionData("UI Scale", null, CR_ToolStrip.Option.OptionType.Expand));
+            Theme_toolStripOptions.Add(new CR_ToolStrip.OptionData("Background", null, CR_ToolStrip.Option.OptionType.Expand));
+
+            // High contrast mode
+            CR_ToolStrip.Option.OptionType hc_option = Theme.HighContrast ? CR_ToolStrip.Option.OptionType.CheckboxChecked : CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
+            Theme_toolStripOptions.Add(new CR_ToolStrip.OptionData("High Contrast", ToggleHighContrast, hc_option));
         }
 
         public void GenerateCustomSkinNames_ToolStrip() {
+
             Theme_Themes_toolStripOptions = new List<CR_ToolStrip.OptionData>();
 
             // Generate all avaliable Color presets into the toolStrip
@@ -79,6 +95,14 @@ namespace KC_Setup
             }
         }
 
+        public void GenerateBackgroundTypes_ToolStrip() {
+            Theme_Background_toolStripOptions = new List<CR_ToolStrip.OptionData>();
+            CR_ToolStrip.Option.OptionType selectedType1 = (Theme.backModes.Fog_Glow_Background) ? CR_ToolStrip.Option.OptionType.CheckboxChecked : CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
+            Theme_Background_toolStripOptions.Add(new CR_ToolStrip.OptionData("Fog Glow", () => { ChangeBackground(0); }, selectedType1));
+            CR_ToolStrip.Option.OptionType selectedType2 = (Theme.backModes.Digital_Rain_Background) ? CR_ToolStrip.Option.OptionType.CheckboxChecked : CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
+            Theme_Background_toolStripOptions.Add(new CR_ToolStrip.OptionData("Digital Rain", () => { ChangeBackground(1); }, selectedType2));
+        }
+
         public static class Objects_Form1 {
             public static CR_MenuStrip menuStrip;
             public static CR_FormButtons formButtons;
@@ -96,6 +120,8 @@ namespace KC_Setup
             ManageMenuStripActions();
             InitializeObjects();
             RefreshDPIScale();
+
+            GlowPatternGenerator.Restart();
         }
 
         public void RefreshDPIScale() {
@@ -132,6 +158,7 @@ namespace KC_Setup
             /**/ obj.options[4].openToolStrip.options[1].InitExpansionSection(false);
             /*    */ obj.options[4].openToolStrip.options[1].expandSection.options[Theme.ColorPresets.Count].expandSections = Theme_Custom_toolStripOptions;
             /**/ obj.options[4].openToolStrip.options[2].expandSections = Theme_UIScale_toolStripOptions;
+            /**/ obj.options[4].openToolStrip.options[3].expandSections = Theme_Background_toolStripOptions;
 
             obj.Invalidate();
         }
@@ -163,13 +190,16 @@ namespace KC_Setup
         }
 
         public void ChangeThemeMode() {
-            Theme.ColorScheme.Mode mode = Theme.ColorScheme.themeMode;
+            Theme.ColorScheme.DisplayedModes mode = Theme.ColorScheme.tMode;
             switch(mode) {
-                case Theme.ColorScheme.Mode.Dark: Theme.ChangeThemeMode(Theme.ColorScheme.Mode.Light);
+                case Theme.ColorScheme.DisplayedModes.System_Default: Theme.ChangeThemeMode(Theme.ColorScheme.DisplayedModes.Dark);
+                    Objects_Form1.menuStrip.options[4].openToolStrip.options[0].Content = "Mode: Dark";
+                    break;
+                case Theme.ColorScheme.DisplayedModes.Dark: Theme.ChangeThemeMode(Theme.ColorScheme.DisplayedModes.Light);
                     Objects_Form1.menuStrip.options[4].openToolStrip.options[0].Content = "Mode: Light";
                     break;
-                case Theme.ColorScheme.Mode.Light: Theme.ChangeThemeMode(Theme.ColorScheme.Mode.Dark);
-                    Objects_Form1.menuStrip.options[4].openToolStrip.options[0].Content = "Mode: Dark";
+                case Theme.ColorScheme.DisplayedModes.Light: Theme.ChangeThemeMode(Theme.ColorScheme.DisplayedModes.System_Default);
+                    Objects_Form1.menuStrip.options[4].openToolStrip.options[0].Content = "Mode: System";
                     break;
             }
         }
@@ -207,6 +237,30 @@ namespace KC_Setup
                     Objects_Form1.menuStrip.options[4].openToolStrip.options[2].expandSection.options[i].type = CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
                 }
             }
+        }
+
+        public void ChangeBackground(int index) {
+            switch (index) {
+                case 0: Theme.backModes.Fog_Glow_Background = !Theme.backModes.Fog_Glow_Background; break;
+                case 1: Theme.backModes.Digital_Rain_Background = !Theme.backModes.Digital_Rain_Background; break;
+            }
+            Theme.PushToMainSave(Theme.SaveDataPushType.Background);
+            OnBackgroundChanged();
+
+            // Check the checkboxes
+            CR_ToolStrip.Option.OptionType selectedType1 = (Theme.backModes.Fog_Glow_Background) ? CR_ToolStrip.Option.OptionType.CheckboxChecked : CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
+            Objects_Form1.menuStrip.options[4].openToolStrip.options[3].expandSection.options[0].type = selectedType1;
+            CR_ToolStrip.Option.OptionType selectedType2 = (Theme.backModes.Digital_Rain_Background) ? CR_ToolStrip.Option.OptionType.CheckboxChecked : CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
+            Objects_Form1.menuStrip.options[4].openToolStrip.options[3].expandSection.options[1].type = selectedType2;
+        }
+
+        public void ToggleHighContrast() {
+            Theme.HighContrast = !Theme.HighContrast;
+            Theme.UpdateHighContrastMode();
+
+            // Change high contrast toggle
+            CR_ToolStrip.Option.OptionType checkType = Theme.HighContrast ? CR_ToolStrip.Option.OptionType.CheckboxChecked : CR_ToolStrip.Option.OptionType.CheckboxNotChecked;
+            Objects_Form1.menuStrip.options[4].openToolStrip.options[4].type = checkType;
         }
 
         public void RenameCustomPreset() {
