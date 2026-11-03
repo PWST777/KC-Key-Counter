@@ -11,6 +11,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Windows.Forms.VisualStyles;
 using static KC_Setup.Classes.CursorManage;
 using static KC_Setup.Classes.Theme.ColorScheme;
 
@@ -52,12 +53,8 @@ namespace KC_Setup.Classes
         public static bool HighContrast;
 
         public static readonly int bkgTypesCount = 2; // Count of the enum below cuz idk how else I should do this 3:
-        public enum BackgroundTypes {
-            Solid_Color,
-            Digital_Rain
-        }
 
-        public static BackgroundTypes currentBkgMode = BackgroundTypes.Solid_Color;
+        public static Background backModes = new Background();
 
         public static class ColorScheme {
 
@@ -253,6 +250,9 @@ namespace KC_Setup.Classes
             // Regenerate all cursor renders
             CursorManage.RegenMouseRender();
 
+            // Update all backgrounds
+            UpdateAllBackgrounds();
+
             // Invalidate all forms and controls
             foreach (AdvancedForm form in Application.OpenForms) {
                 form.Invalidate();
@@ -276,10 +276,11 @@ namespace KC_Setup.Classes
         public static void UpdateAllBackgrounds() {
             // Invalidate all forms and controls
             foreach (AdvancedForm form in Application.OpenForms) {
-                form.backMode = currentBkgMode;
                 form.OnBackgroundChanged();
                 form.BackColor = ColorScheme.BackColor;
             }
+
+            if (backModes.Fog_Glow_Background) GlowPatternGenerator.DrawRender();
         }
 
         public static void SetOutlineSize() {
@@ -593,7 +594,7 @@ namespace KC_Setup.Classes
                     break;
                 }
                 case SaveDataPushType.Background: {
-                    SaveManage.settings.backgroundMode = (int)currentBkgMode;
+                    SaveManage.settings.backgroundMode = backModes;
                     break;
                 }
                 case SaveDataPushType.HighContrast: {
@@ -644,5 +645,12 @@ namespace KC_Setup.Classes
 
         [JsonPropertyName("backClr_L")] public ColorS backColor_Light { get; set; }
         [JsonPropertyName("foreClr_L")] public ColorS foreColor_Light { get; set; }
+    }
+
+    public class Background {
+        [JsonPropertyName("Fog-Glow")] public bool Fog_Glow_Background { get; set; } = false;
+        [JsonPropertyName("Digital-Rain")] public bool Digital_Rain_Background { get; set; } = false;
+
+        public Background() { }
     }
 }

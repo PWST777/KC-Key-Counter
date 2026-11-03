@@ -20,6 +20,14 @@ namespace KC_Setup.Classes
 
             public System.Windows.Forms.Timer tickTimer;
 
+            public void Restart() {
+                tickTimer.Start();
+            }
+
+            public void Stop() {
+                tickTimer.Stop();
+            }
+
             public DigitalRainSetup(Size form_size, SizeF characterBounds, AdvancedForm sender) {
                 thisForm = sender;
                 OnMainFormResize(form_size, characterBounds);
@@ -27,7 +35,6 @@ namespace KC_Setup.Classes
                 tickTimer = new System.Windows.Forms.Timer();
                 tickTimer.Interval = 100;
                 tickTimer.Tick += (s, e) => OnTimerTick();
-                tickTimer.Start();
             }
 
             public void OnMainFormResize(Size form_size, SizeF characterBounds) {
@@ -47,7 +54,7 @@ namespace KC_Setup.Classes
                     drc.OnTimerTick();
                 }
 
-                thisForm.Invalidate();
+                thisForm.QueToUpdate();
             }
 
         }
@@ -103,6 +110,9 @@ namespace KC_Setup.Classes
 
         public float DPIScale = 1f;
 
+        public System.Windows.Forms.Timer rateTimer;
+        public bool updateQ = false;
+
         public void SetScale() {
             Size = CR_Size;
         }
@@ -123,6 +133,11 @@ namespace KC_Setup.Classes
             WindowManager.AttachFocusEvent(this);
 
             CursorManage.ChangeMouse(CursorStates.Default, this);
+
+            rateTimer = new System.Windows.Forms.Timer();
+            rateTimer.Interval = 100;
+            rateTimer.Tick += (s, e) => TryInvalidation();
+            rateTimer.Start();
         }
 
         public void UpdateDPIScale() {
@@ -160,41 +175,68 @@ namespace KC_Setup.Classes
             }
 
             if(Size.Width != 0) {
-                // Initialize digital rain system
-                GetReferenceCharacterSize();
-                rain = new DigitalRainSetup(Size, characterRef_Size, this);
+                InitBackgrounds();
             }
+        }
+
+        public void InitBackgrounds() {
+            // Initialize digital rain system
+            GetReferenceCharacterSize();
+            rain = new DigitalRainSetup(Size, characterRef_Size, this);
+            OnBackgroundChanged();
+
+            GlowPatternGenerator.onTick += QueToUpdate;
+        }
+
+        public void OnBackgroundChanged() {
+            if (Theme.backModes.Fog_Glow_Background) GlowPatternGenerator.Restart(); else GlowPatternGenerator.Stop();
+            if (Theme.backModes.Digital_Rain_Background) rain.Restart(); else rain.Stop();
+            Invalidate();
+        }
+
+        public void QueToUpdate() {
+            updateQ = true;
+        }
+
+        public void TryInvalidation() {
+            if (updateQ) Invalidate();
+            updateQ = false;
         }
 
         protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
             Graphics g = e.Graphics;
 
-            // Digital rain drawing system
-            using (Font fMain = Theme.Fonts.mainFont_12) {
-                Color back = Theme.ColorScheme.BackColor;
+            if (Theme.backModes.Digital_Rain_Background) { // Digital rain drawing system
+                using (Font fMain = Theme.Fonts.GetFontUsingSelection(Theme.Fonts.FontSelection.main_12)) {
+                    Color back = Theme.ColorScheme.BackColor;
 
-                for (int col = 0; col < rain.columns; col++) {
-                    DigitalRainColumn refr = rain.columnObjects[col];
+                    for (int col = 0; col < rain.columns; col++) {
+                        DigitalRainColumn refr = rain.columnObjects[col];
 
-                    for (int row = 0; row < rain.maxCharacters; row++) {
-                        Point drawPoint = new Point((int)(characterRef_Size.Width * col), (int)(characterRef_Size.Height * row));
+                        for (int row = 0; row < rain.maxCharacters; row++) {
+                            float fadeLevel = refr.characterFadeLevel[row];
+                            if (fadeLevel <= 0f) continue;
 
-                        // Draw character
-                        g.DrawImage(DigitalRain.CharacterRenders[refr.allCharacters[row]], drawPoint);
+                            Point drawPoint = new Point((int)(characterRef_Size.Width * col), (int)(characterRef_Size.Height * row));
 
-                        // Draw opacity effect
-                        float fadeLevel = refr.characterFadeLevel[row];
-                        if (fadeLevel != 1f) {
-                            Rectangle bounds = new Rectangle(drawPoint.X, drawPoint.Y, (int)characterRef_Size.Width, (int)characterRef_Size.Height);
-                            Color fadeColor = Color.FromArgb(255 - (byte)(255 * fadeLevel), back);
+                            // Draw character
+                            g.DrawImage(DigitalRain.CharacterRenders[refr.allCharacters[row]], drawPoint);
 
-                            int IdealBrush = DigitalRain.GetBestOpacityBrushIndex(fadeLevel);
-                            g.FillRectangle(DigitalRain.OpacityRenders[IdealBrush], bounds);
+                            // Draw opacity effect
+                            if (fadeLevel != 1f) {
+                                Rectangle bounds = new Rectangle(drawPoint.X, drawPoint.Y, (int)characterRef_Size.Width, (int)characterRef_Size.Height);
+                                Color fadeColor = Color.FromArgb(255 - (byte)(255 * fadeLevel), back);
+
+                                int IdealBrush = DigitalRain.GetBestOpacityBrushIndex(fadeLevel);
+                                g.FillRectangle(DigitalRain.OpacityRenders[IdealBrush], bounds);
+                            }
                         }
                     }
                 }
             }
+            if (Theme.backModes.Fog_Glow_Background) // Fog glow drawing system
+                e.Graphics.DrawImage(GlowPatternGenerator.render, 0, 0, Width + 5, Height + 5);
         }
     }
 }
