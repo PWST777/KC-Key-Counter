@@ -132,12 +132,12 @@ namespace KC_Setup.Classes
             WindowManager.RefocusWindow(this);
             WindowManager.AttachFocusEvent(this);
 
-            CursorManage.ChangeMouse(CursorStates.Default, this);
-
             rateTimer = new System.Windows.Forms.Timer();
             rateTimer.Interval = 100;
             rateTimer.Tick += (s, e) => TryInvalidation();
             rateTimer.Start();
+
+            CursorManage.ChangeMouse(CursorStates.Default);
         }
 
         public void UpdateDPIScale() {

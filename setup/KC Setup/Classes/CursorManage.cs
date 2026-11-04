@@ -20,18 +20,96 @@ namespace KC_Setup.Classes
         public static Point position;
 
         public static int cursorSize = 32;
+        public static Point middleHotspot = new Point(cursorSize / 2, cursorSize / 2);
 
         public static string savePath = Path.Combine(AppContext.BaseDirectory, "data", "Cursors");
 
+        #region Cursor positions
+            // Default + Hovering mouse
+            public static Point[] _baseDefault = {
+                new Point(0, 0),
+                new Point(0, cursorSize - 1),
+                new Point((int)(cursorSize * 0.334f), cursorSize - (int)(cursorSize * 0.334f) - 1),
+                new Point(cursorSize - (int)(cursorSize * 0.334f) - 1, cursorSize - (int)(cursorSize * 0.334f) - 1)
+            };
+
+            public static Point[] _glareDefault = {
+                new Point(1, 3),
+                new Point((int)(cursorSize * 0.334f) - 1, cursorSize - (int)(cursorSize * 0.334f) - 2),
+                new Point(cursorSize - (int)(cursorSize * 0.334f) - 3, cursorSize - (int)(cursorSize * 0.334f) - 2)
+            };
+
+            // Resize Shapes
+            public static Point[] _baseResizeH = {
+                new Point(0, cursorSize / 2),
+                new Point((cursorSize * 4 / 18) + 1, cursorSize * 5 / 18),
+                new Point((cursorSize * 4 / 18) + 1, cursorSize * 7 / 18),
+                new Point((cursorSize * 14 / 18) - 2, cursorSize * 7 / 18),
+                new Point((cursorSize * 14 / 18) - 2, cursorSize * 5 / 18),
+                new Point(cursorSize - 1, cursorSize / 2),
+                new Point((cursorSize * 14 / 18) - 2, cursorSize * 13 / 18),
+                new Point((cursorSize * 14 / 18) - 2, cursorSize * 11 / 18),
+                new Point((cursorSize * 4 / 18) + 1, cursorSize * 11 / 18),
+                new Point((cursorSize * 4 / 18) + 1, cursorSize * 13 / 18)
+            };
+
+            public static Point[] _glareResizeH = {
+                new Point(cursorSize * 7 / 18, (cursorSize * 7 / 18) + 2),
+                new Point(cursorSize * 14 / 18, (cursorSize * 7 / 18) + 2),
+                new Point(cursorSize * 14 / 18, (cursorSize * 2 / 6) + 2),
+                new Point(cursorSize - 3, cursorSize / 2),
+                new Point(cursorSize * 14 / 18, (cursorSize * 4 / 6) - 2),
+                new Point(cursorSize * 14 / 18, (cursorSize * 11 / 18) - 2),
+                new Point(cursorSize * 11 / 18, (cursorSize * 11 / 18) - 2),
+            };
+
+            public static Point[] _baseResizeV = {
+                new Point(cursorSize / 2, 0),
+                new Point(cursorSize * 5 / 18, (cursorSize * 4 / 18) + 1),
+                new Point(cursorSize * 7 / 18, (cursorSize * 4 / 18) + 1),
+                new Point(cursorSize * 7 / 18, (cursorSize * 14 / 18) - 2),
+                new Point(cursorSize * 5 / 18, (cursorSize * 14 / 18) - 2),
+                new Point(cursorSize / 2, cursorSize - 1),
+                new Point(cursorSize * 13 / 18, (cursorSize * 14 / 18) - 2),
+                new Point(cursorSize * 11 / 18, (cursorSize * 14 / 18) - 2),
+                new Point(cursorSize * 11 / 18, (cursorSize * 4 / 18) + 1),
+                new Point(cursorSize * 13 / 18, (cursorSize * 4 / 18) + 1)
+            };
+
+            public static Point[] _glareResizeV = {
+                new Point((cursorSize * 7 / 18) + 2, cursorSize * 7 / 18),
+                new Point((cursorSize * 7 / 18) + 2, cursorSize * 14 / 18),
+                new Point((cursorSize * 2 / 6) + 2, cursorSize * 14 / 18),
+                new Point(cursorSize / 2, cursorSize - 3),
+                new Point((cursorSize * 4 / 6) - 2, cursorSize * 14 / 18),
+                new Point((cursorSize * 11 / 18) - 2, cursorSize * 14 / 18),
+                new Point((cursorSize * 11 / 18) - 2, cursorSize * 11 / 18),
+            };
+
+        #endregion
+
         public enum CursorStates {
-            Default = 0
+            Default = 0,
+            Hovering_Click = 1,
+            ResizeH = 2,
+            ResizeH_Click = 3,
+            ResizeV = 4,
+            ResizeV_Click = 5
         }
 
         public static CursorStates currentState = CursorStates.Default;
 
         public class CursorData {
+            public enum LayerFillMode {
+                BackColor,
+                Gradient,
+                ForeColor
+            }
+
             public Point[] baseShape;
+            public LayerFillMode baseMode;
             public Point[] glareShape;
+            public LayerFillMode glareMode;
 
             public Point Hotspot;
             public Cursor cursorRender;
@@ -41,22 +119,34 @@ namespace KC_Setup.Classes
             }
         }
 
-        public static CursorData[] allCursorData = new CursorData[1] { new CursorData() };
+        public static CursorData[] allCursorData = new CursorData[6];
 
         public static void RegenCursorData() {
-            CursorData baseCursor = allCursorData[0]; // Defalut Idle cursor
-            baseCursor.baseShape = new Point[4] {
-                new Point(0, 0),
-                new Point(0, cursorSize - 1),
-                new Point((int)(cursorSize * 0.334f), cursorSize - (int)(cursorSize * 0.334f) - 1),
-                new Point(cursorSize - (int)(cursorSize * 0.334f) - 1, cursorSize - (int)(cursorSize * 0.334f) - 1)
-            };
+            allCursorData[0] = CursorDataEntry(CursorData.LayerFillMode.BackColor, CursorData.LayerFillMode.Gradient, ref _baseDefault, ref _glareDefault); // Defalut Idle cursor
+            allCursorData[1] = CursorDataEntry(CursorData.LayerFillMode.Gradient, CursorData.LayerFillMode.ForeColor, ref _baseDefault, ref _glareDefault); // Clicked cursor
+            allCursorData[2] = CursorDataEntry(CursorData.LayerFillMode.BackColor, CursorData.LayerFillMode.Gradient, ref _baseResizeH, ref _glareResizeH, middleHotspot); // Defalut H resize arrow
+            allCursorData[3] = CursorDataEntry(CursorData.LayerFillMode.Gradient, CursorData.LayerFillMode.ForeColor, ref _baseResizeH, ref _glareResizeH, middleHotspot); // Clicked H resize arrow
+            allCursorData[4] = CursorDataEntry(CursorData.LayerFillMode.BackColor, CursorData.LayerFillMode.Gradient, ref _baseResizeV, ref _glareResizeV, middleHotspot); // Defalut V resize arrow
+            allCursorData[5] = CursorDataEntry(CursorData.LayerFillMode.Gradient, CursorData.LayerFillMode.ForeColor, ref _baseResizeV, ref _glareResizeV, middleHotspot); // Clicked V resize arrow
+        }
 
-            baseCursor.glareShape = new Point[3] {
-                new Point(1, 3),
-                new Point((int)(cursorSize * 0.334f) - 1, cursorSize - (int)(cursorSize * 0.334f) - 2),
-                new Point(cursorSize - (int)(cursorSize * 0.334f) - 3, cursorSize - (int)(cursorSize * 0.334f) - 2)
-            };
+        public static CursorData CursorDataEntry(CursorData.LayerFillMode _baseMode, CursorData.LayerFillMode _glareMode, 
+            ref Point[] basePoints, ref Point[] glarePoints, Point hotspot = default) {
+            int basePLen = basePoints.Length;
+            int glarePLen = glarePoints.Length;
+
+            CursorData cursor = new CursorData();
+            cursor.baseMode = _baseMode;
+            cursor.baseShape = new Point[basePLen];
+            Array.Copy(basePoints, cursor.baseShape, basePLen);
+
+            cursor.glareMode = _glareMode;
+            cursor.glareShape = new Point[glarePLen];
+            Array.Copy(glarePoints, cursor.glareShape, glarePLen);
+
+            cursor.Hotspot = hotspot;
+
+            return cursor;
         }
 
         public static void Initial() {
@@ -71,38 +161,45 @@ namespace KC_Setup.Classes
         }
 
         public static void RegenMouseRender() {
-
             Bitmap renderBitmap = new Bitmap(cursorSize, cursorSize);
 
             // Generate Cursor icons for all cursors loaded in 
             using (Graphics g = Graphics.FromImage(renderBitmap)) {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
                 for (int i = 0; i < allCursorData.Length; i++) {
                     g.Clear(Color.Transparent);
                     CursorData cursorData = allCursorData[i];
 
                     // Draw base cursor shape
-                    g.FillPolygon(Theme.Graphic.backBrush, cursorData.baseShape);
+                    switch(cursorData.baseMode) {
+                        case CursorData.LayerFillMode.BackColor: g.FillPolygon(Theme.Graphic.backBrush, cursorData.baseShape); break;
+                        case CursorData.LayerFillMode.Gradient: g.FillPolygon(Theme.Gradients.vertical_50, cursorData.baseShape); break;
+                        case CursorData.LayerFillMode.ForeColor: g.FillPolygon(Theme.Graphic.foreBrush, cursorData.baseShape); break;
+                    }
                     g.DrawPolygon(Theme.Graphic.forePen, cursorData.baseShape);
 
                     // Draw cursor glare
-                    using (LinearGradientBrush lgb = new LinearGradientBrush(
-                        new Point(0, 0), new Point(0, cursorSize - 1), Theme.ColorScheme.BackColor, Theme.ColorScheme.ForeColor))
-                        g.FillPolygon(lgb, cursorData.glareShape);
+                    switch (cursorData.glareMode) {
+                        case CursorData.LayerFillMode.BackColor: g.FillPolygon(Theme.Graphic.backBrush, cursorData.glareShape); break;
+                        case CursorData.LayerFillMode.Gradient: g.FillPolygon(Theme.Gradients.vertical_50, cursorData.glareShape); break;
+                        case CursorData.LayerFillMode.ForeColor: g.FillPolygon(Theme.Graphic.foreBrush, cursorData.glareShape); break;
+                    }
 
-                    Save_BMP_to_CUR(renderBitmap, new Point(0, 0), i);
+                    Save_BMP_to_CUR(renderBitmap, cursorData.Hotspot, i);
                 }
             }
         }
 
-        public static void ChangeMouse(CursorStates cState, Form sender) {
-            ChangeMouse((int)cState, sender);
+        public static void ChangeMouse(CursorStates cState) {
+            ChangeMouse((int)cState);
             currentState = cState;
         }
 
-        public static void ChangeMouse(int index, Form sender) {
+        public static void ChangeMouse(int index) {
             CursorData current = allCursorData[index];
 
-            sender.Cursor = current.cursorRender;
+            foreach(Form f in Application.OpenForms)
+                f.Cursor = current.cursorRender;
         }
 
         public static void Save_BMP_to_CUR(Bitmap bmp, Point cursorOffset, int index) {

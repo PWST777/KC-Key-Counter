@@ -253,6 +253,9 @@ namespace KC_Setup.Classes
             // Update all backgrounds
             UpdateAllBackgrounds();
 
+            // Update form cursor
+            CursorManage.ChangeMouse(CursorStates.Default);
+
             // Invalidate all forms and controls
             foreach (AdvancedForm form in Application.OpenForms) {
                 form.Invalidate();
@@ -260,9 +263,6 @@ namespace KC_Setup.Classes
 
                 // Update screen DPI
                 if (rescaleDPI) form.UpdateDPIScale();
-
-                // Update form cursor
-                CursorManage.ChangeMouse(CursorStates.Default, form);
 
                 foreach (CR_Control control in form.Controls) {
                     control.Invalidate();
