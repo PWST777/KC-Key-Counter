@@ -163,8 +163,11 @@ namespace KC_Setup.Controls
 
             if (newHoveredElement != hoveredElement) {
                 hoveredElement = newHoveredElement;
+                CursorManage.ChangeMouse(CursorManage.CursorStates.Hovering_Click);
                 Invalidate();
             }
+
+            if (hoveredElement == null) CursorManage.ChangeMouse(CursorManage.CursorStates.Default);
         }
 
         protected override void OnMouseEnter(EventArgs e) {
@@ -176,6 +179,7 @@ namespace KC_Setup.Controls
             base.OnMouseLeave(e);
             hoveredElement = null;
             mouseOnElement = false;
+            CursorManage.ChangeMouse(CursorManage.CursorStates.Default);
             Invalidate();
         }
 

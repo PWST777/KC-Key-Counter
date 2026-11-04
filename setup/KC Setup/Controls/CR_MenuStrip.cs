@@ -217,8 +217,11 @@ namespace KC_Setup.Controls
 
             if (newHoveredElement != hoveredElement) {
                 hoveredElement = newHoveredElement;
+                CursorManage.ChangeMouse(CursorManage.CursorStates.Hovering_Click);
                 Invalidate();
             }
+
+            if (newHoveredElement == null) CursorManage.ChangeMouse(CursorManage.CursorStates.Default);
         }
 
         public void OpenToolStrip(Option obj) {
@@ -234,6 +237,7 @@ namespace KC_Setup.Controls
             base.OnMouseLeave(e);
             hoveredElement = null;
             mouseOnElement = false;
+            CursorManage.ChangeMouse(CursorManage.CursorStates.Default);
             Invalidate();
         }
 

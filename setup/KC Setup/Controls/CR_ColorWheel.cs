@@ -79,7 +79,8 @@ namespace KC_Setup.Controls
 
             // Draw rainbow hexagon
             g.FillPolygon(rainbow, hexagonPoints);
-            g.DrawPolygon(Theme.Graphic.forePen, hexagonPoints);
+            if (mouseOnElement) g.DrawPolygon(Theme.Graphic.forePen, hexagonPoints);
+            else g.DrawPolygon(Theme.Graphic.forePen_35, hexagonPoints);
 
             // Draw the inner hexagon (with the selected color)
             PointF[] innerHexagon = new PointF[6];
@@ -165,12 +166,16 @@ namespace KC_Setup.Controls
         protected override void OnMouseEnter(EventArgs e) {
             base.OnMouseEnter(e);
             mouseOnElement = true;
+            CursorManage.ChangeMouse(CursorManage.CursorStates.Hovering_Click);
+            Invalidate();
         }
 
         protected override void OnMouseLeave(EventArgs e) {
             base.OnMouseLeave(e);
             mouseOnElement = false;
             mouseDown = false;
+            CursorManage.ChangeMouse(CursorManage.CursorStates.Default);
+            Invalidate();
         }
 
         protected override void OnMouseDown(MouseEventArgs e) {

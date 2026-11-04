@@ -50,7 +50,7 @@ namespace KC_Setup.Controls
 
         public void OnDPIChanged(float DPI = 1f) {
             DPIScale = DPI;
-            GetHandle();
+            GetHandle(false);
         }
 
         protected override void OnPaint(PaintEventArgs e) {
@@ -78,7 +78,8 @@ namespace KC_Setup.Controls
             g.FillPolygon(Theme.Graphic.backBrush, handlePoints);
 
             // Draw border
-            g.DrawRectangle(Theme.Graphic.forePen, objRectangle);
+            if(mouseOnElement) g.DrawRectangle(Theme.Graphic.forePen, objRectangle);
+            else g.DrawRectangle(Theme.Graphic.forePen_35, objRectangle);
         }
 
         public void GetHandle(bool getMousePosition = true) {
@@ -95,7 +96,7 @@ namespace KC_Setup.Controls
             // Get position based on orientation
             int absoultePosition;
             if (getMousePosition) { absoultePosition = horizontal ? mousePos.X : mousePos.Y; }
-            else { absoultePosition = (int)(handlePosition * (totalSpace + _handleSize)); }
+            else { absoultePosition = (int)(handlePosition * (totalSpace + _handleSize));  }
 
             // Clamp
             if (absoultePosition < minPosition) absoultePosition = minPosition;
@@ -137,12 +138,16 @@ namespace KC_Setup.Controls
         protected override void OnMouseEnter(EventArgs e) {
             base.OnMouseEnter(e);
             mouseOnElement = true;
+            CursorManage.ChangeMouse(CursorManage.CursorStates.Hovering_Click);
+            Invalidate();
         }
 
         protected override void OnMouseLeave(EventArgs e) {
             base.OnMouseLeave(e);
             mouseOnElement = false;
             mouseDown = false;
+            CursorManage.ChangeMouse(CursorManage.CursorStates.Default);
+            Invalidate();
         }
 
         protected override void OnMouseDown(MouseEventArgs e) {
