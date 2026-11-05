@@ -86,6 +86,52 @@ namespace KC_Setup.Classes
                 new Point((cursorSize * 11 / 18) - 2, cursorSize * 11 / 18),
             };
 
+            public static Point[] _baseResizeDiagonalLeft = {
+                new Point(cursorSize * 1 / 18, cursorSize * 1 / 18),
+                new Point(cursorSize * 8 / 18, cursorSize * 1 / 18),
+                new Point(cursorSize * 6 / 18, cursorSize * 3 / 18),
+                new Point(cursorSize * 15 / 18 - 1, cursorSize * 12 / 18 - 1),
+                new Point(cursorSize * 17 / 18 - 1, cursorSize * 10 / 18 - 1),
+                new Point(cursorSize * 17 / 18 - 1, cursorSize * 17 / 18 - 1),
+                new Point(cursorSize * 10 / 18 - 1, cursorSize * 17 / 18 - 1),
+                new Point(cursorSize * 12 / 18 - 1, cursorSize * 15 / 18 - 1),
+                new Point(cursorSize * 3 / 18, (cursorSize * 6 / 18) + 1),
+                new Point(cursorSize * 1 / 18, cursorSize * 8 / 18)
+            };
+
+            public static Point[] _glareResizeDiagonalLeft = {
+                new Point((cursorSize * 8 / 18), cursorSize * 6 / 18 + 1),
+                new Point((cursorSize * 15 / 18), cursorSize * 12 / 18 + 1),
+                new Point((cursorSize * 16 / 18), cursorSize * 11 / 18 + 1),
+                new Point(cursorSize * 16 / 18, cursorSize * 16 / 18),
+                new Point((cursorSize * 11 / 18) + 1, cursorSize * 16 / 18),
+                new Point((cursorSize * 12 / 18) + 1, cursorSize * 15 / 18),
+                new Point((cursorSize * 8 / 18) + 1, cursorSize * 10 / 18),
+            };
+
+            public static Point[] _baseResizeDiagonalRight = {
+                new Point(cursorSize * 17 / 18, cursorSize * 1 / 18),
+                new Point(cursorSize * 10 / 18, cursorSize * 1 / 18),
+                new Point(cursorSize * 12 / 18, cursorSize * 3 / 18),
+                new Point(cursorSize * 3 / 18 - 1, cursorSize * 12 / 18 - 1),
+                new Point(cursorSize * 1 / 18 - 1, cursorSize * 10 / 18 - 1),
+                new Point(cursorSize * 1 / 18 - 1, cursorSize * 17 / 18 - 1),
+                new Point(cursorSize * 8 / 18 - 1, cursorSize * 17 / 18 - 1),
+                new Point(cursorSize * 6 / 18 - 1, cursorSize * 15 / 18 - 1),
+                new Point(cursorSize * 15 / 18, (cursorSize * 6 / 18) + 1),
+                new Point(cursorSize * 17 / 18, cursorSize * 8 / 18)
+            };
+
+            public static Point[] _glareResizeDiagonalRight = {
+                new Point((cursorSize * 10 / 18), cursorSize * 6 / 18 + 1),
+                new Point((cursorSize * 3 / 18), cursorSize * 12 / 18 + 1),
+                new Point((cursorSize * 2 / 18), cursorSize * 11 / 18 + 1),
+                new Point(cursorSize * 2 / 18, cursorSize * 16 / 18),
+                new Point((cursorSize * 7 / 18) + 1, cursorSize * 16 / 18),
+                new Point((cursorSize * 6 / 18) + 1, cursorSize * 15 / 18),
+                new Point((cursorSize * 10 / 18) + 1, cursorSize * 10 / 18),
+            };
+
         #endregion
 
         public enum CursorStates {
@@ -94,7 +140,11 @@ namespace KC_Setup.Classes
             ResizeH = 2,
             ResizeH_Click = 3,
             ResizeV = 4,
-            ResizeV_Click = 5
+            ResizeV_Click = 5,
+            ResizeDiagLeft = 6,
+            ResizeDiagLeft_Click = 7,
+            ResizeDiagRight = 8,
+            ResizeDiagRight_Click = 9
         }
 
         public static CursorStates currentState = CursorStates.Default;
@@ -119,7 +169,7 @@ namespace KC_Setup.Classes
             }
         }
 
-        public static CursorData[] allCursorData = new CursorData[6];
+        public static CursorData[] allCursorData = new CursorData[10];
 
         public static void RegenCursorData() {
             allCursorData[0] = CursorDataEntry(CursorData.LayerFillMode.BackColor, CursorData.LayerFillMode.Gradient, ref _baseDefault, ref _glareDefault); // Defalut Idle cursor
@@ -128,6 +178,10 @@ namespace KC_Setup.Classes
             allCursorData[3] = CursorDataEntry(CursorData.LayerFillMode.Gradient, CursorData.LayerFillMode.ForeColor, ref _baseResizeH, ref _glareResizeH, middleHotspot); // Clicked H resize arrow
             allCursorData[4] = CursorDataEntry(CursorData.LayerFillMode.BackColor, CursorData.LayerFillMode.Gradient, ref _baseResizeV, ref _glareResizeV, middleHotspot); // Defalut V resize arrow
             allCursorData[5] = CursorDataEntry(CursorData.LayerFillMode.Gradient, CursorData.LayerFillMode.ForeColor, ref _baseResizeV, ref _glareResizeV, middleHotspot); // Clicked V resize arrow
+            allCursorData[6] = CursorDataEntry(CursorData.LayerFillMode.BackColor, CursorData.LayerFillMode.Gradient, ref _baseResizeDiagonalLeft, ref _glareResizeDiagonalLeft, middleHotspot); // Defalut diagonal left resize arrow
+            allCursorData[7] = CursorDataEntry(CursorData.LayerFillMode.Gradient, CursorData.LayerFillMode.ForeColor, ref _baseResizeDiagonalLeft, ref _glareResizeDiagonalLeft, middleHotspot); // Clicked diagonal left resize arrow
+            allCursorData[8] = CursorDataEntry(CursorData.LayerFillMode.BackColor, CursorData.LayerFillMode.Gradient, ref _baseResizeDiagonalRight, ref _glareResizeDiagonalRight, middleHotspot); // Defalut diagonal right resize arrow
+            allCursorData[9] = CursorDataEntry(CursorData.LayerFillMode.Gradient, CursorData.LayerFillMode.ForeColor, ref _baseResizeDiagonalRight, ref _glareResizeDiagonalRight, middleHotspot); // Clicked diagonal right resize arrow
         }
 
         public static CursorData CursorDataEntry(CursorData.LayerFillMode _baseMode, CursorData.LayerFillMode _glareMode, 

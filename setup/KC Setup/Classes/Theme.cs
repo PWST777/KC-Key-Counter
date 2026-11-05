@@ -365,6 +365,15 @@ namespace KC_Setup.Classes
             PointF corner2_logo = new PointF(Img_Bounds.Width + 1, Img_Bounds.Height + 1);
             PointF corner3_logo = new PointF(0, Img_Bounds.Height + 1);
             g.DrawLines(Graphic.forePen_35, corner1_logo, corner2_logo, corner3_logo); // Paint border around the title image
+
+            float RectSize = UIScale * 4;
+            for(int i = 0; i < 6; i++) {
+                int xPoint = i % 3, yPoint = i / 3;
+                if (i == 5) { xPoint = 0; yPoint = 2; }
+                float drawPointX = rectBorder.Width - (RectSize * 1.5f * (xPoint + 1));
+                float drawPointY = rectBorder.Height - (RectSize * 1.5f * (yPoint + 1));
+                g.FillRectangle(Theme.Graphic.foreBrush, drawPointX, drawPointY, RectSize, RectSize);
+            }
         }
 
         public static void ChangeCustomPresetName(Action<string> action = null) {

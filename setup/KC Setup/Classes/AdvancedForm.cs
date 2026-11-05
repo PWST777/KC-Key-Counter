@@ -1,12 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using static KC_Setup.Classes.CursorManage;
 using static KC_Setup.Classes.Theme;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 
 namespace KC_Setup.Classes
 {
@@ -113,9 +115,13 @@ namespace KC_Setup.Classes
         public System.Windows.Forms.Timer rateTimer;
         public bool updateQ = false;
 
+        public const int cGrip = 16;
+
         public void SetScale() {
             Size = CR_Size;
         }
+
+        public Size defaultSizeH;
 
         public SizeF characterRef_Size;
         public DigitalRainSetup rain;
@@ -203,6 +209,22 @@ namespace KC_Setup.Classes
             updateQ = false;
         }
 
+        // Scales the form when the mouse is within the right bottom corner and a specific range
+        // Code from: https://stackoverflow.com/questions/2575216/how-to-move-and-resize-a-form-without-a-border
+
+        protected override void WndProc(ref Message m) {
+            if (m.Msg == 0x84) { // Trap WM_NCHITTEST
+                Point pos = new Point(m.LParam.ToInt32());
+                pos = this.PointToClient(pos);
+                if (pos.X >= this.ClientSize.Width - cGrip && pos.Y >= this.ClientSize.Height - cGrip) {
+                    m.Result = (IntPtr)17; // HTBOTTOMRIGHT
+                    //CursorManage.ChangeMouse(CursorStates.ResizeDiagLeft);
+                    return;
+                }
+            }
+            base.WndProc(ref m);
+        }
+
         protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
             Graphics g = e.Graphics;
@@ -237,6 +259,22 @@ namespace KC_Setup.Classes
             }
             if (Theme.backModes.Fog_Glow_Background) // Fog glow drawing system
                 e.Graphics.DrawImage(GlowPatternGenerator.render, 0, 0, Width + 5, Height + 5);
+        }
+
+        public enum CenterLayoutAffection {
+            Horizontal,
+            Vertical,
+            Both
+        }
+
+        public Point LayoutCenterPosition(Point pos, CenterLayoutAffection axisAffect = CenterLayoutAffection.Both) {
+            switch(axisAffect) {
+                case CenterLayoutAffection.Horizontal: pos.X -= (int)(defaultSizeH.Width * DPIScale); pos += new Size((int)(Width / 2 * DPIScale), 0); break;
+                case CenterLayoutAffection.Vertical: pos.Y -= (int)(defaultSizeH.Height * DPIScale); pos += new Size(0, (int)(Height / 2 * DPIScale)); break;
+                case CenterLayoutAffection.Both: pos -= new Size((int)(defaultSizeH.Width * DPIScale), (int)(defaultSizeH.Height * DPIScale)); 
+                    pos += new Size((int)(Width / 2 * DPIScale), (int)(Height / 2 * DPIScale)); break;
+            }
+            return pos;
         }
     }
 }
