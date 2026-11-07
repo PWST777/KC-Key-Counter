@@ -103,7 +103,6 @@ namespace KC_Setup
             obj.BringToFront();
 
             Point position = new Point(TitleBounds.Width + 2, 1); // Start after the LCD Key Counter logo
-            position = LayoutCenterPosition(position);
             obj.CR_Location = position;
 
             Size size = new Size(Width - TitleBounds.Width - 3, 21); // Start after the LCD Key Counter logo
@@ -168,10 +167,10 @@ namespace KC_Setup
             obj.BringToFront();
 
             Point position = new Point(3, 70);
-            position = LayoutCenterPosition(position, CenterLayoutAffection.Vertical);
+            position = LayoutCenterPosition(position);
             obj.CR_Location = position;
 
-            Size size = new Size(Width - (position.X / 2), 32);
+            Size size = new Size((defaultSizeH.Width * 2) - 6, 32);
             obj.CR_Size = size;
 
             if (initial) {
