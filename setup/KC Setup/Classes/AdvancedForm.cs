@@ -211,18 +211,34 @@ namespace KC_Setup.Classes
 
         // Scales the form when the mouse is within the right bottom corner and a specific range
         // Code from: https://stackoverflow.com/questions/2575216/how-to-move-and-resize-a-form-without-a-border
+        // Expanded upon from: https://stackoverflow.com/questions/80015216/how-to-set-a-custom-cursor-shape-when-handling-wm-nchittest
 
-        protected override void WndProc(ref Message m) {
-            if (m.Msg == 0x84) { // Trap WM_NCHITTEST
-                Point pos = new Point(m.LParam.ToInt32());
-                pos = this.PointToClient(pos);
-                if (pos.X >= this.ClientSize.Width - cGrip && pos.Y >= this.ClientSize.Height - cGrip) {
-                    m.Result = (IntPtr)17; // HTBOTTOMRIGHT
-                    //CursorManage.ChangeMouse(CursorStates.ResizeDiagLeft);
-                    return;
-                }
+        const int HTBOTTOMRIGHT = 17;
+        const int WM_SETCURSOR = 0x0020;
+        const int WM_NCHITTEST = 0x0084;
+
+        protected override void DefWndProc(ref Message m) {
+            switch (m.Msg) {
+                case WM_SETCURSOR:
+                    if (m.WParam == Handle && (short)m.LParam.ToInt32() == HTBOTTOMRIGHT) {
+                        m.Result = (IntPtr)1;
+                        CursorManage.ChangeMouse(CursorStates.ResizeDiagLeft);
+                        return;
+                    }
+                    break;
+                case WM_NCHITTEST:
+                    var pos = PointToClient(new Point(m.LParam.ToInt32()));
+                    if (pos.X >= ClientSize.Width - cGrip && pos.Y >= ClientSize.Height - cGrip) {
+                        m.Result = (IntPtr)HTBOTTOMRIGHT;
+                        return;
+                    } else {
+                        m.Result = (IntPtr)1;
+                        CursorManage.ChangeMouse(CursorStates.Default);
+                        return;
+                    }
+                    break;
             }
-            base.WndProc(ref m);
+            base.DefWndProc(ref m);
         }
 
         protected override void OnPaint(PaintEventArgs e) {
