@@ -171,12 +171,13 @@ namespace KC_Setup.Controls
                 using (Bitmap bmp = new Bitmap(1, 1)) {
                     using (Graphics g = Graphics.FromImage(bmp)) {
                         SizeF size = g.MeasureString(Content, Theme.Fonts.mainFont_10);
+
                         int Height = Math.Max(parentRef.Height, 2);
 
                         // Element Height scaled with DPI
                         int _ElementHeight = (int)(parentRef.ElementHeight * _DPIScale);
 
-                        Area = new Rectangle(1, Height - 1, parentRef.Width - 2, _ElementHeight + Height - 2);
+                        Area = new Rectangle(1, Height - 1, parentRef.Width, _ElementHeight + Height - 2);
 
                         SizeF size_padded = size;
                         size_padded.Height -= parentRef.padding.Top - parentRef.padding.Bottom; // Change height for text padding
@@ -211,19 +212,11 @@ namespace KC_Setup.Controls
             public void CalculateExpandSectionParams() {
                 if (expandSection == null) return;
 
-                int xPos = (int)(Area.X + (parentRef.CR_Location.X * _DPIScale) + Area.Width);
-                int yPos = (int)(Area.Y + (parentRef.CR_Location.Y * _DPIScale));
-
-                // OpenToolStripLength with DPI scale
-                int _OpenToolStripLength = (int)(OpenToolStripLength * _DPIScale);
-
-                // If there isn't enough space for another toolStrip, put it to the left
-                bool hasSpace = xPos + _OpenToolStripLength < parentRef.controlForm.CR_Size.Width;
-                if (!hasSpace) xPos -= _OpenToolStripLength * 2;
-
-                expandSection.CR_Location = new Point(xPos, yPos);
+                CalculateExpandPosition();
 
                 expandSection.CR_Size = new Size(OpenToolStripLength, 2);
+
+                expandSection.BasicAreaLength = OpenToolStripLength;
 
                 expandSection.DestroyOnHide = false;
 
@@ -233,6 +226,19 @@ namespace KC_Setup.Controls
                 expandSection.ChangeOptions(expandSections);
 
                 expandSection.SetAreaSize();
+            }
+
+            public void CalculateExpandPosition() {
+                if (expandSection == null) return;
+
+                int xPos = (int)(Area.Width / _DPIScale) + parentRef.CR_Location.X;
+                int yPos = (int)(Area.Y / _DPIScale) + parentRef.CR_Location.Y;
+
+                // If there isn't enough space for another toolStrip, put it to the left
+                bool hasSpace = xPos + OpenToolStripLength < parentRef.controlForm.CR_Size.Width;
+                if (!hasSpace) xPos -= OpenToolStripLength * 2;
+
+                expandSection.CR_Location = new Point(xPos, yPos);
             }
 
             public void ChangeHoveringOverExpansion(bool state) {
@@ -248,7 +254,19 @@ namespace KC_Setup.Controls
         public CR_ToolStrip(AdvancedForm parent) {
             controlForm = parent;
 
+            InitialFunctions();
             SetAreaSize();
+        }
+
+        public void InitialFunctions() {
+            onDPIChanged += OnDPIChanged;
+            controlForm.Resize += (s, e) => OnFormResize();
+        }
+
+        public void OnFormResize() {
+            foreach (Option op in options){
+                op.CalculateExpandPosition();
+            }
         }
 
         // This function is not called automatically, it's called from CR_MenuStrip or another CR_ToolStrip
@@ -366,8 +384,10 @@ namespace KC_Setup.Controls
             if (elementCount == -1) height += options.Count * ElementHeight;
             else height += elementCount * ElementHeight;
 
+            int heightScaled = (int)(height * DPIScale);
+
             if (Width <= 0) { CR_Size = new Size(BasicAreaLength, height); } // Only apply if the size wasn't initialized / is different
-            else { CR_Size = new Size(CR_Size.Width, height); } // <- Fix this
+            else { CR_Size = new Size(CR_Size.Width, height); }
         }
 
         public string ConstructShortcutString(Option.Moddifiers modds, Keys key) {

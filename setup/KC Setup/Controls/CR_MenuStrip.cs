@@ -126,8 +126,8 @@ namespace KC_Setup.Controls
             public void CalculateExpandSectionParams() {
                 if (openToolStrip == null) return;
 
-                int xPos = (int)(Area.X + (parentRef.CR_Location.X / _DPIScale));
-                int yPos = (int)(Area.Y + (Area.Height / _DPIScale));
+                int xPos = (int)(Area.X / _DPIScale) + parentRef.CR_Location.X;
+                int yPos = (int)(Area.Height / _DPIScale);
 
                 // OpenToolStripLength with DPI scaling
                 int _OpenToolStripLength = (int)(OpenToolStripLength * _DPIScale);
@@ -139,6 +139,8 @@ namespace KC_Setup.Controls
                 openToolStrip.CR_Location = new Point(xPos, yPos);
 
                 openToolStrip.CR_Size = new Size(OpenToolStripLength, openToolStrip.CR_Size.Height);
+
+                openToolStrip.BasicAreaLength = OpenToolStripLength;
 
                 openToolStrip.DestroyOnHide = false;
 
