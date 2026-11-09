@@ -101,6 +101,8 @@ namespace KC_Setup.Forms
         }
 
         public void InitialFunctions() {
+            InitWindow(400, 213);
+
             InitialFormSetup();
             ManageMenuStripActions();
             InitializeObjects();
@@ -195,25 +197,28 @@ namespace KC_Setup.Forms
 
         }
 
-        public void InitializeMenuStrip() {
-            var obj = Objects_CustomColorSchemeSelect.menuStrip;
+        public void InitializeMenuStrip(bool initial = true) {
+            var obj = Objects_CustomColorSchemeSelect.menuStrip; if (obj == null) return;
 
             Point position = new Point(TitleBounds.Width + 2, 1); // Start after the LCD Key Counter logo
+            LayoutCenterPosition(position, CenterLayoutAffection.Vertical);
             obj.CR_Location = position;
 
             Size size = new Size(Width - TitleBounds.Width - 3, 21); // Start after the LCD Key Counter logo
             obj.CR_Size = size;
 
-            // Assign all values
-            obj.ChangeOptions(toolStripHeaders);
-            obj.options[0].openToolStrip.ChangeOptions(File_toolStripOptions);
-            obj.options[1].openToolStrip.ChangeOptions(Edit_toolStripOptions);
+            if(initial) {
+                // Assign all values
+                obj.ChangeOptions(toolStripHeaders);
+                obj.options[0].openToolStrip.ChangeOptions(File_toolStripOptions);
+                obj.options[1].openToolStrip.ChangeOptions(Edit_toolStripOptions);
+            }
 
             obj.Invalidate();
         }
 
-        public void InitializeFormButtons() {
-            var obj = Objects_CustomColorSchemeSelect.formButtons;
+        public void InitializeFormButtons(bool initial = true) {
+            var obj = Objects_CustomColorSchemeSelect.formButtons; if (obj == null) return;
             obj.BringToFront();
 
             int WidthSize = 40;
@@ -223,51 +228,61 @@ namespace KC_Setup.Forms
 
             Size size = new Size(WidthSize, 31);
             obj.CR_Size = size;
-            obj.buttonTypes = CR_FormButtons.ButtonTypes.Close;
 
-            obj.InitializeButtons();
+            if(initial) {
+                obj.buttonTypes = CR_FormButtons.ButtonTypes.Close;
+                obj.InitializeButtons();
+            }
 
             obj.Invalidate();
         }
 
-        public void InitializeButtonObject() {
-            var obj = Objects_CustomColorSchemeSelect.confirmButton;
+        public void InitializeButtonObject(bool initial = true) {
+            var obj = Objects_CustomColorSchemeSelect.confirmButton; if (obj == null) return;
             obj.BringToFront();
 
             Point position = new Point(Width - 75, 36); // Bottom-right corner before the 2nd button
+            LayoutCenterPosition(position);
             obj.CR_Location = position;
 
             Size size = new Size(34, 34);
             obj.CR_Size = size;
-            obj.type = CR_Button.ButtonType.Image;
-            obj.image = Resources.Icons.ConfirmIcon;
-            obj.tintedColor = true;
 
-            obj.onClick += ConfirmSelection;
+            if(initial) {
+                obj.type = CR_Button.ButtonType.Image;
+                obj.image = Resources.Icons.ConfirmIcon;
+                obj.tintedColor = true;
+
+                obj.onClick += ConfirmSelection;
+            }
 
             obj.Invalidate();
         }
 
-        public void InitializeButton2Object() {
-            var obj = Objects_CustomColorSchemeSelect.cancelButton;
+        public void InitializeButton2Object(bool initial = true) {
+            var obj = Objects_CustomColorSchemeSelect.cancelButton; if (obj == null) return;
             obj.BringToFront();
 
             Point position = new Point(Width - 38, 36); // Bottom-right corner before the 2nd button
+            LayoutCenterPosition(position);
             obj.CR_Location = position;
 
             Size size = new Size(34, 34);
             obj.CR_Size = size;
-            obj.type = CR_Button.ButtonType.Image;
-            obj.image = Resources.Icons.CancelIcon;
-            obj.tintedColor = true;
+            
+            if(initial) {
+                obj.type = CR_Button.ButtonType.Image;
+                obj.image = Resources.Icons.CancelIcon;
+                obj.tintedColor = true;
 
-            obj.onClick += CancelSelection;
+                obj.onClick += CancelSelection;
+            }
 
             obj.Invalidate();
         }
 
-        public void InitializeTextBox() {
-            var obj = Objects_CustomColorSchemeSelect.inputTextBox;
+        public void InitializeTextBox(bool initial = true) {
+            var obj = Objects_CustomColorSchemeSelect.inputTextBox; if (obj == null) return;
             obj.BringToFront();
 
             Point position = new Point(TitleBounds.Width + 5, 36);
@@ -276,16 +291,17 @@ namespace KC_Setup.Forms
             Size size = new Size(Width - TitleBounds.Width - 83, 34);
             obj.CR_Size = size;
 
-            obj.placeholder = "Enter name...";
-
-            obj.contentAlignment = ContentAlignment.MiddleLeft;
+            if(initial) {
+                obj.placeholder = "Enter name...";
+                obj.contentAlignment = ContentAlignment.MiddleLeft;
+            }
 
             obj.Invalidate();
         }
 
-        public void InitializeLineTemplate() {
+        public void InitializeLineTemplate(bool initial = true) {
             // Line template design or whatever this wants to be ;-;
-            var obj = Objects_CustomColorSchemeSelect.templateLines;
+            var obj = Objects_CustomColorSchemeSelect.templateLines; if (obj == null) return;
 
             obj.BringToFront();
 
@@ -297,8 +313,8 @@ namespace KC_Setup.Forms
             Size size = new Size(Width - TitleBounds.Width - 10, Height - 78);
             obj.CR_Size = size;
 
-            PointF[] linePoints = new PointF[] { 
-                new PointF(54, 25), 
+            PointF[] linePoints = new PointF[] {
+                new PointF(54, 25),
                 new PointF(78, size.Height / 2),
                 new PointF(90, size.Height / 2),
                 new PointF(78, size.Height / 2),
@@ -316,10 +332,10 @@ namespace KC_Setup.Forms
             obj.Invalidate();
 
             // Back, fore, dark and light text objects
-            var text1 = Objects_CustomColorSchemeSelect.back_label;
-            var text2 = Objects_CustomColorSchemeSelect.fore_label;
-            var text3 = Objects_CustomColorSchemeSelect.dark_label;
-            var text4 = Objects_CustomColorSchemeSelect.light_label;
+            var text1 = Objects_CustomColorSchemeSelect.back_label; if (text1 == null) return;
+            var text2 = Objects_CustomColorSchemeSelect.fore_label; if (text2 == null) return;
+            var text3 = Objects_CustomColorSchemeSelect.dark_label; if (text3 == null) return;
+            var text4 = Objects_CustomColorSchemeSelect.light_label; if (text4 == null) return;
 
             text1.BringToFront();
             text2.BringToFront();
@@ -344,9 +360,9 @@ namespace KC_Setup.Forms
             text4.Invalidate();
         }
 
-        public void InitializePreviewPanels() {
-            var obj = Objects_CustomColorSchemeSelect.previewPanel;
-            var obj2 = Objects_CustomColorSchemeSelect.previewPanel2;
+        public void InitializePreviewPanels(bool initial = true) {
+            var obj = Objects_CustomColorSchemeSelect.previewPanel; if (obj == null) return;
+            var obj2 = Objects_CustomColorSchemeSelect.previewPanel2; if (obj2 == null) return;
 
             obj.BringToFront();
             obj2.BringToFront();
@@ -357,27 +373,29 @@ namespace KC_Setup.Forms
             Point position2 = new Point((TitleBounds.Width / 2) + 6, TitleBounds.Height + 5);
             obj2.CR_Location = position2;
 
-            Size size = new Size((TitleBounds.Width / 2) - 7, Height - TitleBounds.Height - 10);
+            Size size = new Size((TitleBounds.Width / 2) - 7, Math.Min(Height - TitleBounds.Height - 10, 131));
             obj.CR_Size = size;
 
-            Size size2 = new Size((TitleBounds.Width / 2) - 7, Height - TitleBounds.Height - 10);
+            Size size2 = new Size((TitleBounds.Width / 2) - 7, Math.Min(Height - TitleBounds.Height - 10, 131));
             obj2.CR_Size = size2;
 
-            obj.UseCustomColorScheme = true;
-            obj.drawBackground = true;
-            obj.Custom_BackColor = d_backColor;
-            obj.Custom_ForeColor = d_foreColor;
+            if(initial) {
+                obj.UseCustomColorScheme = true;
+                obj.drawBackground = true;
+                obj.Custom_BackColor = d_backColor;
+                obj.Custom_ForeColor = d_foreColor;
 
-            obj2.UseCustomColorScheme = true;
-            obj2.drawBackground = true;
-            obj2.Custom_BackColor = l_backColor;
-            obj2.Custom_ForeColor = l_foreColor;
+                obj2.UseCustomColorScheme = true;
+                obj2.drawBackground = true;
+                obj2.Custom_BackColor = l_backColor;
+                obj2.Custom_ForeColor = l_foreColor;
+            }
 
             obj.Invalidate();
             obj2.Invalidate();
 
-            var obj_dummy = Objects_CustomColorSchemeSelect.dummyDark;
-            var obj_dummy2 = Objects_CustomColorSchemeSelect.dummyLight;
+            var obj_dummy = Objects_CustomColorSchemeSelect.dummyDark; if (obj_dummy == null) return;
+            var obj_dummy2 = Objects_CustomColorSchemeSelect.dummyLight; if (obj_dummy2 == null) return;
 
             Point position3 = new Point(5, 18);
             obj_dummy.CR_Location = position3;
@@ -389,18 +407,20 @@ namespace KC_Setup.Forms
             Size obj2Size = new Size(obj2.Width - 10, obj2.Height - 23);
             obj_dummy2.CR_Size = obj2Size;
 
-            obj_dummy.backColor = d_backColor;
-            obj_dummy.foreColor = d_foreColor;
+            if(initial) {
+                obj_dummy.backColor = d_backColor;
+                obj_dummy.foreColor = d_foreColor;
 
-            obj_dummy2.backColor = l_backColor;
-            obj_dummy2.foreColor = l_foreColor;
+                obj_dummy2.backColor = l_backColor;
+                obj_dummy2.foreColor = l_foreColor;
+            }
         }
 
-        public void InitializeColorButtons() {
-            var obj = Objects_CustomColorSchemeSelect.d_backColorB;
-            var obj2 = Objects_CustomColorSchemeSelect.d_foreColorB;
-            var obj3 = Objects_CustomColorSchemeSelect.l_backColorB;
-            var obj4 = Objects_CustomColorSchemeSelect.l_foreColorB;
+        public void InitializeColorButtons(bool initial = true) {
+            var obj = Objects_CustomColorSchemeSelect.d_backColorB; if (obj == null) return;
+            var obj2 = Objects_CustomColorSchemeSelect.d_foreColorB; if (obj2 == null) return;
+            var obj3 = Objects_CustomColorSchemeSelect.l_backColorB; if (obj3 == null) return;
+            var obj4 = Objects_CustomColorSchemeSelect.l_foreColorB; if (obj4 == null) return;
 
             obj.BringToFront();
             obj2.BringToFront();
@@ -425,20 +445,22 @@ namespace KC_Setup.Forms
             obj3.CR_Size = size;
             obj4.CR_Size = size;
 
-            obj.objectColor = d_backColor;
-            obj2.objectColor = d_foreColor;
-            obj3.objectColor = l_backColor;
-            obj4.objectColor = l_foreColor;
+            if(initial) {
+                obj.objectColor = d_backColor;
+                obj2.objectColor = d_foreColor;
+                obj3.objectColor = l_backColor;
+                obj4.objectColor = l_foreColor;
 
-            obj.onClick += () => { SetColor(ColorType.D_BackColor); };
-            obj2.onClick += () => { SetColor(ColorType.D_ForeColor); };
-            obj3.onClick += () => { SetColor(ColorType.L_BackColor); };
-            obj4.onClick += () => { SetColor(ColorType.L_ForeColor); };
+                obj.onClick += () => { SetColor(ColorType.D_BackColor); };
+                obj2.onClick += () => { SetColor(ColorType.D_ForeColor); };
+                obj3.onClick += () => { SetColor(ColorType.L_BackColor); };
+                obj4.onClick += () => { SetColor(ColorType.L_ForeColor); };
 
-            obj.Invalidate();
-            obj2.Invalidate();
-            obj3.Invalidate();
-            obj4.Invalidate();
+                obj.Invalidate();
+                obj2.Invalidate();
+                obj3.Invalidate();
+                obj4.Invalidate();
+            }
         }
 
         public void SetColor(ColorType type) {
@@ -534,6 +556,24 @@ namespace KC_Setup.Forms
             Invalidate();
         }
 
+        protected override void OnResize(EventArgs e) {
+            base.OnResize(e);
+
+            InitializeMenuStrip(false);
+            InitializeFormButtons(false);
+            InitializeButtonObject(false);
+            InitializeButton2Object(false);
+
+            InitializeTextBox(false);
+
+            InitializePreviewPanels(false);
+
+            InitializeLineTemplate(false);
+
+            InitializeColorButtons(false);
+
+        }
+
         protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
             Graphics g = e.Graphics;
@@ -542,11 +582,11 @@ namespace KC_Setup.Forms
             Rectangle _TitleBounds = new Rectangle((int)(TitleBounds.X * DPIScale), (int)(TitleBounds.Y * DPIScale),
                 (int)(TitleBounds.Width * DPIScale), (int)(TitleBounds.Height * DPIScale));
 
-            Rectangle dark_area = new Rectangle(4, _TitleBounds.Height + 5, (_TitleBounds.Width / 2) - 2, Height - _TitleBounds.Height - 8);
+            Rectangle dark_area = new Rectangle(4, _TitleBounds.Height + 5, (_TitleBounds.Width / 2) - 2, Math.Min(Height - _TitleBounds.Height - 8, 133));
             using (SolidBrush sb = new SolidBrush(d_backColor))
                 g.FillRectangle(sb, dark_area);
 
-            Rectangle light_area = new Rectangle((_TitleBounds.Width / 2) + 4, _TitleBounds.Height + 5, (_TitleBounds.Width / 2) - 3, Height - _TitleBounds.Height - 8);
+            Rectangle light_area = new Rectangle((_TitleBounds.Width / 2) + 4, _TitleBounds.Height + 5, (_TitleBounds.Width / 2) - 3, Math.Min(Height - _TitleBounds.Height - 8, 133));
             using (SolidBrush sb2 = new SolidBrush(l_backColor))
                 g.FillRectangle(sb2, light_area);
 

@@ -57,6 +57,8 @@ namespace KC_Setup
         }
 
         public void InitialFunctions() {
+            InitWindow(276, 105);
+
             InitialFormSetup();
             ManageMenuStripActions();
             InitializeObjects();
@@ -96,8 +98,9 @@ namespace KC_Setup
             InitializeTextBox();
         }
 
-        public void InitializeMenuStrip() {
-            var obj = Objects_RenameForm.menuStrip;
+        public void InitializeMenuStrip(bool initial = true) {
+            var obj = Objects_RenameForm.menuStrip; if (obj == null) return;
+            obj.BringToFront();
 
             Point position = new Point(TitleBounds.Width + 2, 1); // Start after the LCD Key Counter logo
             obj.CR_Location = position;
@@ -106,63 +109,84 @@ namespace KC_Setup
             obj.CR_Size = size;
 
             // Assign all values
-            obj.ChangeOptions(toolStripHeaders);
-            obj.options[0].openToolStrip.ChangeOptions(File_toolStripOptions);
-            obj.options[1].openToolStrip.ChangeOptions(Edit_toolStripOptions);
+            if(initial) {
+                obj.ChangeOptions(toolStripHeaders);
+                obj.options[0].openToolStrip.ChangeOptions(File_toolStripOptions);
+                obj.options[1].openToolStrip.ChangeOptions(Edit_toolStripOptions);
+            }
 
             obj.Invalidate();
         }
 
-        public void InitializeButtonObject() {
-            var obj = Objects_RenameForm.confirmButton;
+        public void InitializeButtonObject(bool initial = true) {
+            var obj = Objects_RenameForm.confirmButton; if (obj == null) return;
             obj.BringToFront();
 
             Point position = new Point(TitleBounds.Width + 4, 24);
+            position = LayoutCenterPosition(position);
             obj.CR_Location = position;
 
             Size size = new Size(44, 44);
             obj.CR_Size = size;
 
-            obj.type = CR_Button.ButtonType.Image;
-            obj.image = Resources.Icons.ConfirmIcon;
-            obj.tintedColor = true;
+            if (initial) {
+                obj.type = CR_Button.ButtonType.Image;
+                obj.image = Resources.Icons.ConfirmIcon;
+                obj.tintedColor = true;
 
-            obj.onClick += OnSubmit;
+                obj.onClick += OnSubmit;
+            }
 
             obj.Invalidate();
         }
 
-        public void InitializeButton2Object() {
-            var obj = Objects_RenameForm.cancelButton;
+        public void InitializeButton2Object(bool initial = true) {
+            var obj = Objects_RenameForm.cancelButton; if (obj == null) return;
             obj.BringToFront();
 
             Point position = new Point(TitleBounds.Width + 50, 24);
+            position = LayoutCenterPosition(position);
             obj.CR_Location = position;
 
             Size size = new Size(44, 44);
             obj.CR_Size = size;
-            obj.type = CR_Button.ButtonType.Image;
-            obj.image = Resources.Icons.CancelIcon;
-            obj.tintedColor = true;
 
-            obj.onClick += OnCancel;
+            if (initial) {
+                obj.type = CR_Button.ButtonType.Image;
+                obj.image = Resources.Icons.CancelIcon;
+                obj.tintedColor = true;
+
+                obj.onClick += OnCancel;
+            }
 
             obj.Invalidate();
         }
 
-        public void InitializeTextBox() {
-            var obj = Objects_RenameForm.inputTextBox;
+        public void InitializeTextBox(bool initial = true) {
+            var obj = Objects_RenameForm.inputTextBox; if (obj == null) return;
             obj.BringToFront();
 
             Point position = new Point(3, 70);
+            position = LayoutCenterPosition(position);
             obj.CR_Location = position;
 
-            Size size = new Size(Width - 6, 32);
+            Size size = new Size(defaultSizeH.Width - 6, 32);
             obj.CR_Size = size;
 
-            obj.contentAlignment = ContentAlignment.MiddleLeft;
+            if (initial) {
+                obj.contentAlignment = ContentAlignment.MiddleLeft;
+            }
 
             obj.Invalidate();
+        }
+
+        protected override void OnResize(EventArgs e) {
+            base.OnResize(e);
+
+            InitializeMenuStrip(false);
+            InitializeButtonObject(false);
+            InitializeButton2Object(false);
+            InitializeTextBox(false);
         }
 
         protected override void OnPaint(PaintEventArgs e) {

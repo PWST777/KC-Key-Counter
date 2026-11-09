@@ -34,7 +34,6 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            CR_Size = new Size(400, 213);
             Name = "CustomColorSchemeSelect";
             Text = "CustomColorSchemeSelect";
             ResumeLayout(false);

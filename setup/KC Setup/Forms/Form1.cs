@@ -117,6 +117,8 @@ namespace KC_Setup
         }
 
         public void InitialFormSetup() {
+            InitWindow(910, 550);
+
             ManageMenuStripActions();
             InitializeObjects();
             RefreshDPIScale();
@@ -139,8 +141,9 @@ namespace KC_Setup
             InitializeFormButtons();
         }
 
-        public void InitializeMenuStrip() {
-            var obj = Objects_Form1.menuStrip;
+        public void InitializeMenuStrip(bool initial = true) {
+            var obj = Objects_Form1.menuStrip; if (obj == null) return;
+            obj.BringToFront();
 
             Point position = new Point(Resources.Titles.Title.Width + 1, 1); // Start after the LCD Key Counter logo
             obj.CR_Location = position;
@@ -149,35 +152,46 @@ namespace KC_Setup
             obj.CR_Size = size;
 
             // Assign all values
-            obj.ChangeOptions(menuStripOptions);
+            if(initial) {
+                obj.ChangeOptions(menuStripOptions);
 
-            obj.options[0].openToolStrip.ChangeOptions(File_toolStripOptions);
-            obj.options[1].openToolStrip.ChangeOptions(Edit_toolStripOptions);
-            obj.options[4].openToolStrip.ChangeOptions(Theme_toolStripOptions);
-            /**/ obj.options[4].openToolStrip.options[1].expandSections = Theme_Themes_toolStripOptions;
-            /**/ obj.options[4].openToolStrip.options[1].InitExpansionSection(false);
-            /*    */ obj.options[4].openToolStrip.options[1].expandSection.options[Theme.ColorPresets.Count].expandSections = Theme_Custom_toolStripOptions;
-            /**/ obj.options[4].openToolStrip.options[2].expandSections = Theme_UIScale_toolStripOptions;
-            /**/ obj.options[4].openToolStrip.options[3].expandSections = Theme_Background_toolStripOptions;
+                obj.options[0].openToolStrip.ChangeOptions(File_toolStripOptions);
+                obj.options[1].openToolStrip.ChangeOptions(Edit_toolStripOptions);
+                obj.options[4].openToolStrip.ChangeOptions(Theme_toolStripOptions);
+                /**/ obj.options[4].openToolStrip.options[1].expandSections = Theme_Themes_toolStripOptions;
+                /**/ obj.options[4].openToolStrip.options[1].InitExpansionSection(false);
+                /*    */ obj.options[4].openToolStrip.options[1].expandSection.options[Theme.ColorPresets.Count].expandSections = Theme_Custom_toolStripOptions;
+                /**/ obj.options[4].openToolStrip.options[2].expandSections = Theme_UIScale_toolStripOptions;
+                /**/ obj.options[4].openToolStrip.options[3].expandSections = Theme_Background_toolStripOptions;
+            }
 
             obj.Invalidate();
         }
 
-        public void InitializeFormButtons() {
-            var obj = Objects_Form1.formButtons;
+        public void InitializeFormButtons(bool initial = true) {
+            var obj = Objects_Form1.formButtons; if (obj == null) return;
             obj.BringToFront();
 
             int WidthSize = 80;
 
-            Point position = new Point(Width - WidthSize - 1, 1); // Top right corner
+            Point position = new Point(CR_Size.Width - WidthSize - 1, 1); // Top right corner
             obj.CR_Location = position;
 
             Size size = new Size(WidthSize, 31);
             obj.CR_Size = size;
 
-            obj.InitializeButtons();
+            if (initial) {
+                obj.InitializeButtons();
+            }
 
             obj.Invalidate();
+        }
+
+        protected override void OnResize(EventArgs e) {
+            base.OnResize(e);
+
+            InitializeMenuStrip(false);
+            InitializeFormButtons(false);
         }
 
         protected override void OnPaint(PaintEventArgs e) {
