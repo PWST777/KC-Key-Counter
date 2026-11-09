@@ -8,4 +8,5 @@ Make the basic layout moddifier + generator
 Make a custom message box  
 ADD TOOL TIPS!!!!  
 
-on the most real note possible I'm starting to lose all hope for this project's structure I suck too hard at coding
+remember 1 thing for the github: STOP FREAKING UPLOADING FORMS IN THE CONTROLS FOLDER  
+*(I'm not deleting them as I'm 100% going to do it again and again)*
