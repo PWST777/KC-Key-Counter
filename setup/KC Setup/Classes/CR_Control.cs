@@ -34,17 +34,17 @@ namespace KC_Setup.Classes
         }
 
         public void SetPosition() {
-            Location = CR_Location;
+            Location = new Point((int)(CR_Location.X * DPIScale), (int)(CR_Location.Y * DPIScale));
         }
 
         public void SetScale() {
-            Size = CR_Size;
+            Size = new Size((int)(CR_Size.Width * DPIScale), (int)(CR_Size.Height * DPIScale));
         }
 
         public void UpdateDPIScale() {
             DPIScale = Theme.UIScale;
-            Location = new Point((int)(CR_Location.X * DPIScale), (int)(CR_Location.Y * DPIScale));
-            Size = new Size((int)(CR_Size.Width * DPIScale), (int)(CR_Size.Height * DPIScale));
+            //Location = new Point((int)(CR_Location.X * DPIScale), (int)(CR_Location.Y * DPIScale));
+            //Size = new Size((int)(CR_Size.Width * DPIScale), (int)(CR_Size.Height * DPIScale));
             onDPIChanged?.Invoke(DPIScale);
         }
 

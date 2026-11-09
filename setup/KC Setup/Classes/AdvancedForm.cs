@@ -102,13 +102,7 @@ namespace KC_Setup.Classes
             }
         }
 
-        [DefaultValue(0)]
-        public Size CR_Size
-        {
-            get { return _cr_Size; }
-            set { _cr_Size = value; SetScale(); }
-        } // Original unscaled size
-        Size _cr_Size;
+        public Size CR_Size;
 
         public float DPIScale = 1f;
 
@@ -116,10 +110,6 @@ namespace KC_Setup.Classes
         public bool updateQ = false;
 
         public const int cGrip = 16;
-
-        public void SetScale() {
-            Size = CR_Size;
-        }
 
         public Size defaultSizeH;
 
@@ -145,6 +135,12 @@ namespace KC_Setup.Classes
 
             CursorManage.ChangeMouse(CursorStates.Default);
         }
+        public void InitWindow(int w, int h) {
+            CR_Size = new Size(w + 8, h + 8);
+            defaultSizeH = new Size(w, h);
+            Size = CR_Size;
+        }
+
 
         public void UpdateDPIScale() {
             DPIScale = Theme.UIScale;
@@ -175,12 +171,14 @@ namespace KC_Setup.Classes
         protected override void OnResize(EventArgs e) {
             base.OnResize(e);
 
+            CR_Size = new Size((int)(Width / DPIScale), (int)(Height / DPIScale));
+
             // Fade window in if minimized & faded out
             if (Opacity <= 0 && WindowState == FormWindowState.Normal) {
                 WindowManager.RefocusWindow(this);
             }
 
-            if(Size.Width != 0) {
+            if(Width != 0) {
                 InitBackgrounds();
             }
         }
@@ -285,9 +283,9 @@ namespace KC_Setup.Classes
 
         public Point LayoutCenterPosition(Point pos, CenterLayoutAffection axisAffect = CenterLayoutAffection.Both) {
             switch(axisAffect) {
-                case CenterLayoutAffection.Horizontal: pos.X -= (int)(defaultSizeH.Width * DPIScale); pos += new Size((int)(Width / 2 * DPIScale), 0); break;
-                case CenterLayoutAffection.Vertical: pos.Y -= (int)(defaultSizeH.Height * DPIScale); pos += new Size(0, (int)(Height / 2 * DPIScale)); break;
-                case CenterLayoutAffection.Both: pos -= new Size((int)(defaultSizeH.Width * DPIScale), (int)(defaultSizeH.Height * DPIScale)); 
+                case CenterLayoutAffection.Horizontal: pos.X -= (int)((defaultSizeH.Width / 2) * DPIScale); pos += new Size((int)(CR_Size.Width / 2 * DPIScale), 0); break;
+                case CenterLayoutAffection.Vertical: pos.Y -= (int)((defaultSizeH.Height / 2) * DPIScale); pos += new Size(0, (int)(CR_Size.Height / 2 * DPIScale)); break;
+                case CenterLayoutAffection.Both: pos -= new Size((int)((defaultSizeH.Width / 2) * DPIScale), (int)((defaultSizeH.Height / 2) * DPIScale)); 
                     pos += new Size((int)(Width / 2 * DPIScale), (int)(Height / 2 * DPIScale)); break;
             }
             return pos;
