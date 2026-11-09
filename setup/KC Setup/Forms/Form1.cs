@@ -148,7 +148,7 @@ namespace KC_Setup
             Point position = new Point(Resources.Titles.Title.Width + 1, 1); // Start after the LCD Key Counter logo
             obj.CR_Location = position;
 
-            Size size = new Size(Width - Resources.Titles.Title.Width - 2, 21); // Start after the LCD Key Counter logo
+            Size size = new Size(CR_Size.Width - Resources.Titles.Title.Width - 2, 21); // Start after the LCD Key Counter logo
             obj.CR_Size = size;
 
             // Assign all values
