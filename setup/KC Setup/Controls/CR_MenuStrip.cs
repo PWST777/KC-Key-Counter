@@ -27,7 +27,7 @@ namespace KC_Setup.Controls
 
 
         bool mouseOnElement = false;
-        public Form controlForm;
+        public AdvancedForm controlForm;
 
         public List<Option> options = new List<Option>();
         public Option? hoveredElement = null;
@@ -126,20 +126,19 @@ namespace KC_Setup.Controls
             public void CalculateExpandSectionParams() {
                 if (openToolStrip == null) return;
 
-                int xPos = Area.X + parentRef.Location.X;
-                int yPos = Area.Y + Area.Height;
+                int xPos = (int)(Area.X + (parentRef.CR_Location.X / _DPIScale));
+                int yPos = (int)(Area.Y + (Area.Height / _DPIScale));
 
                 // OpenToolStripLength with DPI scaling
                 int _OpenToolStripLength = (int)(OpenToolStripLength * _DPIScale);
 
-                bool fitsOnScreen = parentRef.controlForm.Width - xPos > _OpenToolStripLength;
+                bool fitsOnScreen = parentRef.controlForm.CR_Size.Width - xPos > _OpenToolStripLength;
 
                 if (!fitsOnScreen) xPos -= _OpenToolStripLength - Area.Width + Area.X;
 
-                openToolStrip.Location = new Point(xPos, yPos);
+                openToolStrip.CR_Location = new Point(xPos, yPos);
 
-                openToolStrip.CR_Size = new Size(OpenToolStripLength, openToolStrip.Size.Height);
-                openToolStrip.Size = new Size(_OpenToolStripLength, openToolStrip.Size.Height);
+                openToolStrip.CR_Size = new Size(OpenToolStripLength, openToolStrip.CR_Size.Height);
 
                 openToolStrip.DestroyOnHide = false;
 
@@ -147,12 +146,12 @@ namespace KC_Setup.Controls
             }
         }
 
-        public CR_MenuStrip(Form parent) {
+        public CR_MenuStrip(AdvancedForm parent) {
             controlForm = parent;
             InitialFunctions();
         }
 
-        public CR_MenuStrip(Form parent, List<string> optionList) {
+        public CR_MenuStrip(AdvancedForm parent, List<string> optionList) {
             controlForm = parent;
             InitialFunctions();
             ChangeOptions(optionList);

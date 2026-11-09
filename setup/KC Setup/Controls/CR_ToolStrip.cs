@@ -38,7 +38,7 @@ namespace KC_Setup.Controls
         }
         
         public bool mouseOnElement = false;
-        public Form controlForm;
+        public AdvancedForm controlForm;
 
         public int BasicAreaLength = 200; // Use only if width = 0
 
@@ -211,20 +211,19 @@ namespace KC_Setup.Controls
             public void CalculateExpandSectionParams() {
                 if (expandSection == null) return;
 
-                int xPos = Area.X + parentRef.Location.X + Area.Width;
-                int yPos = Area.Y + parentRef.Location.Y;
+                int xPos = (int)(Area.X + (parentRef.CR_Location.X * _DPIScale) + Area.Width);
+                int yPos = (int)(Area.Y + (parentRef.CR_Location.Y * _DPIScale));
 
                 // OpenToolStripLength with DPI scale
                 int _OpenToolStripLength = (int)(OpenToolStripLength * _DPIScale);
 
                 // If there isn't enough space for another toolStrip, put it to the left
-                bool hasSpace = xPos + _OpenToolStripLength < parentRef.controlForm.Width;
+                bool hasSpace = xPos + _OpenToolStripLength < parentRef.controlForm.CR_Size.Width;
                 if (!hasSpace) xPos -= _OpenToolStripLength * 2;
 
-                expandSection.Location = new Point(xPos, yPos);
+                expandSection.CR_Location = new Point(xPos, yPos);
 
                 expandSection.CR_Size = new Size(OpenToolStripLength, 2);
-                expandSection.Size = new Size(OpenToolStripLength, 2);
 
                 expandSection.DestroyOnHide = false;
 
@@ -232,6 +231,8 @@ namespace KC_Setup.Controls
 
                 if (expandSection.options.Count == 0) // If there's already something there from manual assignment, don't overlap it
                 expandSection.ChangeOptions(expandSections);
+
+                expandSection.SetAreaSize();
             }
 
             public void ChangeHoveringOverExpansion(bool state) {
@@ -244,7 +245,7 @@ namespace KC_Setup.Controls
 
         }
 
-        public CR_ToolStrip(Form parent) {
+        public CR_ToolStrip(AdvancedForm parent) {
             controlForm = parent;
 
             SetAreaSize();
@@ -362,17 +363,11 @@ namespace KC_Setup.Controls
         public void SetAreaSize(int elementCount = -1) {
             int height = 2;
 
-            // Element Height scaled with DPI
-            int _ElementHeight = (int)(ElementHeight * DPIScale);
+            if (elementCount == -1) height += options.Count * ElementHeight;
+            else height += elementCount * ElementHeight;
 
-            if(elementCount == -1) height += options.Count * _ElementHeight;
-            else height += elementCount * _ElementHeight;
-
-            int _BasicAreaLength = (int)(BasicAreaLength * DPIScale);
-            int _Width = (int)(CR_Size.Width * DPIScale);
-
-            if (Width <= 0) { Size = new Size(_BasicAreaLength, height); } // Only apply if the size wasn't initialized / is different
-            else { Size = new Size(_Width, height); } // Weird behaviour: every 2nd element of an expand section will dissapear when we try using CR_Size, fix pls
+            if (Width <= 0) { CR_Size = new Size(BasicAreaLength, height); } // Only apply if the size wasn't initialized / is different
+            else { CR_Size = new Size(CR_Size.Width, height); } // <- Fix this
         }
 
         public string ConstructShortcutString(Option.Moddifiers modds, Keys key) {

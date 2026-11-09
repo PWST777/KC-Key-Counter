@@ -57,7 +57,7 @@ namespace KC_Setup.Controls
             base.OnPaint(e);
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            Rectangle objRectangle = new Rectangle(0, 0, Width - 1, Height - 1);
+            Rectangle objRectangle = new Rectangle(0, 0, Math.Max(Width - 1, 1), Math.Max(Height - 1, 1));
 
             // Draw Gradients
             if (valueMode == ValueMode.ColorSelect) {
@@ -175,7 +175,7 @@ namespace KC_Setup.Controls
         }
 
         public Point GetMousePosition() {
-            return PointToClient(Cursor.Position);
+            return PointToClient(Cursor.Position); // <- ISSUE
         }
 
         public void UpdateHandlePosition(bool fromMousePosition = true) {
