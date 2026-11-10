@@ -226,7 +226,8 @@ namespace KC_Setup.Classes
                     break;
                 case WM_NCHITTEST:
                     var pos = PointToClient(new Point(m.LParam.ToInt32()));
-                    if (pos.X >= ClientSize.Width - cGrip && pos.Y >= ClientSize.Height - cGrip) {
+                    int _cGrip = (int)(cGrip * DPIScale);
+                    if (pos.X >= ClientSize.Width - _cGrip && pos.Y >= ClientSize.Height - _cGrip) {
                         m.Result = (IntPtr)HTBOTTOMRIGHT;
                         return;
                     } else {
@@ -281,12 +282,13 @@ namespace KC_Setup.Classes
             Both
         }
 
-        public Point LayoutCenterPosition(Point pos, CenterLayoutAffection axisAffect = CenterLayoutAffection.Both) {
+        public Point LayoutCenterPosition(Point pos, bool affectedByDPI = false, CenterLayoutAffection axisAffect = CenterLayoutAffection.Both) {
+            float _DPIScale = (affectedByDPI) ? DPIScale : 1f;
             switch(axisAffect) {
-                case CenterLayoutAffection.Horizontal: pos.X -= (int)((defaultSizeH.Width / 2) * DPIScale); pos += new Size((int)(CR_Size.Width / 2 * DPIScale), 0); break;
-                case CenterLayoutAffection.Vertical: pos.Y -= (int)((defaultSizeH.Height / 2) * DPIScale); pos += new Size(0, (int)(CR_Size.Height / 2 * DPIScale)); break;
-                case CenterLayoutAffection.Both: pos -= new Size((int)((defaultSizeH.Width / 2) * DPIScale), (int)((defaultSizeH.Height / 2) * DPIScale)); 
-                    pos += new Size((int)(Width / 2 * DPIScale), (int)(Height / 2 * DPIScale)); break;
+                case CenterLayoutAffection.Horizontal: pos.X -= (int)((defaultSizeH.Width / 2) * _DPIScale); pos += new Size((int)(CR_Size.Width / 2 * _DPIScale), 0); break;
+                case CenterLayoutAffection.Vertical: pos.Y -= (int)((defaultSizeH.Height / 2) * _DPIScale); pos += new Size(0, (int)(CR_Size.Height / 2 * _DPIScale)); break;
+                case CenterLayoutAffection.Both: pos -= new Size((int)((defaultSizeH.Width / 2) * _DPIScale), (int)((defaultSizeH.Height / 2) * _DPIScale)); 
+                    pos += new Size((int)(Width / (2 * DPIScale)), (int)(Height / (2 * DPIScale))); break;
             }
             return pos;
         }

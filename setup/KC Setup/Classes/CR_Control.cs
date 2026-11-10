@@ -33,6 +33,11 @@ namespace KC_Setup.Classes
             onDPIChanged?.Invoke(Theme.UIScale);
 
             UpdateDPIScale();
+
+            // Transparent background !!!
+            SetStyle(ControlStyles.UserPaint, true);
+            SetStyle(ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
         }
 
         public void SetPosition(Point p) {
@@ -49,5 +54,10 @@ namespace KC_Setup.Classes
             Size = new Size((int)(CR_Size.Width * DPIScale), (int)(CR_Size.Height * DPIScale));
             onDPIChanged?.Invoke(DPIScale);
         }
+
+        protected override void Dispose(bool disposing) {
+            base.Dispose(disposing);
+        }
+
     }
 }
