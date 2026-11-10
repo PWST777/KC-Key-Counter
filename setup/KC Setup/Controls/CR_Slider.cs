@@ -83,6 +83,7 @@ namespace KC_Setup.Controls
         }
 
         public void GetHandle(bool getMousePosition = true) {
+            if (IsDisposed) return; // <- THIS NEEDS TO BE REINFORCED
             Point mousePos = GetMousePosition();
             bool horizontal = orientation == Orientation.Horizontal;
 
@@ -181,6 +182,10 @@ namespace KC_Setup.Controls
         public void UpdateHandlePosition(bool fromMousePosition = true) {
             GetHandle(fromMousePosition);
             Invalidate();
+        }
+
+        protected override void Dispose(bool disposing) {
+            base.Dispose(disposing);
         }
     }
 }

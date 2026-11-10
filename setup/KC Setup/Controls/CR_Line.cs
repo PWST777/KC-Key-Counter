@@ -12,6 +12,8 @@ namespace KC_Setup.Controls
         public Pen pen = Theme.Graphic.forePen;
         public float thickness = Theme.Graphic.forePen.Width;
 
+        public bool usesCustomPen = false;
+
         public PointF[] points = new PointF[1];
         public PointF[] pointsDraw = new PointF[1];
         public bool connected;
@@ -63,17 +65,26 @@ namespace KC_Setup.Controls
         }
 
         protected override void OnPaint(PaintEventArgs e) {
-            base.OnPaint(e);
             Graphics g = e.Graphics;
 
-            if (points.Length < 2) return;
+            if (pointsDraw.Length < 2) return;
 
             if(connected) { // If connected draw points as a polygon
-                g.DrawPolygon(pen, pointsDraw);
+                if (usesCustomPen) {
+                    try { g.DrawPolygon(pen, pointsDraw);
+                    } catch { // When the theme is changed, pen (being forePen) becomes invalid so this is the best backup system ig 3:
+                        g.DrawPolygon(Theme.Graphic.forePen, pointsDraw);
+                    }
+                } else {
+                    g.DrawPolygon(Theme.Graphic.forePen, pointsDraw);
+                }
             } else { // If not connected draw points as lines
-                try {
-                    g.DrawLines(pen, pointsDraw);
-                } catch { // When the theme is changed, pen (being forePen) becomes invalid so this is the best backup system ig 3:
+                if (usesCustomPen) {
+                    try { g.DrawLines(pen, pointsDraw);
+                    } catch { // When the theme is changed, pen (being forePen) becomes invalid so this is the best backup system ig 3:
+                        g.DrawLines(Theme.Graphic.forePen, pointsDraw);
+                    }
+                } else {
                     g.DrawLines(Theme.Graphic.forePen, pointsDraw);
                 }
             }
@@ -87,6 +98,8 @@ namespace KC_Setup.Controls
 
             Location = new Point(Location.X - offset, Location.Y - offset);
 
+            int thick = (int)Math.Ceiling(thickness);
+
             for (int i = 0; i < points.Length; i++) {
 
                 // Add DPI Scale
@@ -97,8 +110,8 @@ namespace KC_Setup.Controls
                 current.Y -= offset;
 
                 // Offset all points so they don't get clipped by insuficient space
-                current.X += thickness;
-                current.Y += thickness;
+                current.X += thick + 2;
+                current.Y += thick + 2;
 
                 // Get max size neccesary
                 if (current.X > maxX) maxX = current.X;
@@ -114,8 +127,8 @@ namespace KC_Setup.Controls
             offset = (int)Math.Ceiling(thickness);
 
             // New size (float with ceiling rounding )
-            int sizeX = (int)Math.Ceiling(maxX) + offset;
-            int sizeY = (int)Math.Ceiling(maxY) + offset;
+            int sizeX = (int)Math.Ceiling(maxX) + (offset * 2);
+            int sizeY = (int)Math.Ceiling(maxY) + (offset * 2);
 
             Size = new Size(sizeX, sizeY);
         }

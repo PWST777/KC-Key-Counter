@@ -36,9 +36,9 @@ namespace KC_Setup.Controls
             Pen forePen = new Pen(foreColor, Theme.Graphic.outlineSize);
             Pen forePen_35 = new Pen(Color.FromArgb(100, foreColor), Theme.Graphic.outlineSize);
             SolidBrush back_35 = new SolidBrush(Color.FromArgb(100, backColor));
-            LinearGradientBrush horizontal_200 = new LinearGradientBrush(new PointF(0, 0), new PointF(200, 0), backColor, foreColor);
-            LinearGradientBrush vertical_50 = new LinearGradientBrush(new PointF(0, 0), new PointF(0, 50), backColor, foreColor);
-            LinearGradientBrush vertical_200 = new LinearGradientBrush(new PointF(0, 0), new PointF(0, 200), backColor, foreColor);
+            LinearGradientBrush horizontal_200 = new LinearGradientBrush(new PointF(0, 0), new PointF(200 * DPIScale, 0), backColor, foreColor);
+            LinearGradientBrush vertical_50 = new LinearGradientBrush(new PointF(0, 0), new PointF(0, 50 * DPIScale), backColor, foreColor);
+            LinearGradientBrush vertical_200 = new LinearGradientBrush(new PointF(0, 0), new PointF(0, 200 * DPIScale), backColor, foreColor);
 
             // Top menu strip
             Rectangle topBounds = new Rectangle(0, 0, Width, unitSize);
