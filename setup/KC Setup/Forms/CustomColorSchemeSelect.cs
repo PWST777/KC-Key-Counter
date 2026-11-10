@@ -201,7 +201,7 @@ namespace KC_Setup.Forms
             var obj = Objects_CustomColorSchemeSelect.menuStrip; if (obj == null) return;
 
             Point position = new Point(TitleBounds.Width + 2, 1); // Start after the LCD Key Counter logo
-            LayoutCenterPosition(position, CenterLayoutAffection.Vertical);
+            LayoutCenterPosition(position, false, CenterLayoutAffection.Vertical);
             obj.CR_Location = position;
 
             Size size = new Size(Width - TitleBounds.Width - 3, 21); // Start after the LCD Key Counter logo
@@ -223,7 +223,7 @@ namespace KC_Setup.Forms
 
             int WidthSize = 40;
 
-            Point position = new Point(Width - WidthSize - 1, 1); // Top right corner
+            Point position = new Point(CR_Size.Width - WidthSize - 1, 1); // Top right corner
             obj.CR_Location = position;
 
             Size size = new Size(WidthSize, 31);
@@ -241,7 +241,7 @@ namespace KC_Setup.Forms
             var obj = Objects_CustomColorSchemeSelect.confirmButton; if (obj == null) return;
             obj.BringToFront();
 
-            Point position = new Point(Width - 75, 36); // Bottom-right corner before the 2nd button
+            Point position = new Point(CR_Size.Width - 75, 36); // Bottom-right corner before the 2nd button
             LayoutCenterPosition(position);
             obj.CR_Location = position;
 
@@ -263,7 +263,7 @@ namespace KC_Setup.Forms
             var obj = Objects_CustomColorSchemeSelect.cancelButton; if (obj == null) return;
             obj.BringToFront();
 
-            Point position = new Point(Width - 38, 36); // Bottom-right corner before the 2nd button
+            Point position = new Point(CR_Size.Width - 38, 36); // Bottom-right corner before the 2nd button
             LayoutCenterPosition(position);
             obj.CR_Location = position;
 
@@ -288,7 +288,7 @@ namespace KC_Setup.Forms
             Point position = new Point(TitleBounds.Width + 5, 36);
             obj.CR_Location = position;
 
-            Size size = new Size(Width - TitleBounds.Width - 83, 34);
+            Size size = new Size(CR_Size.Width - TitleBounds.Width - 83, 34);
             obj.CR_Size = size;
 
             if(initial) {
@@ -310,7 +310,7 @@ namespace KC_Setup.Forms
             Point position = new Point(TitleBounds.Width + s_offset + 3, 73);
             obj.CR_Location = position;
 
-            Size size = new Size(Width - TitleBounds.Width - 10, Height - 78);
+            Size size = new Size(CR_Size.Width - TitleBounds.Width - 10, CR_Size.Height - 78);
             obj.CR_Size = size;
 
             PointF[] linePoints = new PointF[] {
@@ -345,7 +345,7 @@ namespace KC_Setup.Forms
             Point position_text1 = new Point(TitleBounds.Width + size.Width / 2 - 18, 85);
             text1.CR_Location = position_text1;
 
-            Point position_text2 = new Point(TitleBounds.Width + size.Width / 2 - 16, Height - 35);
+            Point position_text2 = new Point(TitleBounds.Width + size.Width / 2 - 16, CR_Size.Height - 35);
             text2.CR_Location = position_text2;
 
             Point position_text3 = new Point(TitleBounds.Width + 20, 64 + (size.Height / 2));
@@ -373,10 +373,10 @@ namespace KC_Setup.Forms
             Point position2 = new Point((TitleBounds.Width / 2) + 6, TitleBounds.Height + 5);
             obj2.CR_Location = position2;
 
-            Size size = new Size((TitleBounds.Width / 2) - 7, Math.Min(Height - TitleBounds.Height - 10, 131));
+            Size size = new Size((TitleBounds.Width / 2) - 7, Math.Min(CR_Size.Height - TitleBounds.Height - 10, 131));
             obj.CR_Size = size;
 
-            Size size2 = new Size((TitleBounds.Width / 2) - 7, Math.Min(Height - TitleBounds.Height - 10, 131));
+            Size size2 = new Size((TitleBounds.Width / 2) - 7, Math.Min(CR_Size.Height - TitleBounds.Height - 10, 131));
             obj2.CR_Size = size2;
 
             if(initial) {
@@ -401,10 +401,10 @@ namespace KC_Setup.Forms
             obj_dummy.CR_Location = position3;
             obj_dummy2.CR_Location = position3;
 
-            Size objSize = new Size(obj.Width - 10, obj.Height - 23);
+            Size objSize = new Size(obj.CR_Size.Width - 10, obj.CR_Size.Height - 23);
             obj_dummy.CR_Size = objSize;
 
-            Size obj2Size = new Size(obj2.Width - 10, obj2.Height - 23);
+            Size obj2Size = new Size(obj2.CR_Size.Width - 10, obj2.CR_Size.Height - 23);
             obj_dummy2.CR_Size = obj2Size;
 
             if(initial) {
@@ -430,13 +430,13 @@ namespace KC_Setup.Forms
             Point position = new Point(TitleBounds.Width + 5, 73);
             obj.CR_Location = position;
 
-            Point position2 = new Point(TitleBounds.Width + 5, Height - 54);
+            Point position2 = new Point(TitleBounds.Width + 5, CR_Size.Height - 54);
             obj2.CR_Location = position2;
 
-            Point position3 = new Point(Width - 54, 73);
+            Point position3 = new Point(CR_Size.Width - 54, 73);
             obj3.CR_Location = position3;
 
-            Point position4 = new Point(Width - 54, Height - 54);
+            Point position4 = new Point(CR_Size.Width - 54, CR_Size.Height - 54);
             obj4.CR_Location = position4;
 
             Size size = new Size(50, 50);
@@ -582,11 +582,11 @@ namespace KC_Setup.Forms
             Rectangle _TitleBounds = new Rectangle((int)(TitleBounds.X * DPIScale), (int)(TitleBounds.Y * DPIScale),
                 (int)(TitleBounds.Width * DPIScale), (int)(TitleBounds.Height * DPIScale));
 
-            Rectangle dark_area = new Rectangle(4, _TitleBounds.Height + 5, (_TitleBounds.Width / 2) - 2, Math.Min(Height - _TitleBounds.Height - 8, 133));
+            Rectangle dark_area = new Rectangle(4, _TitleBounds.Height + 5, (_TitleBounds.Width / 2) - 3, Math.Min(Height - _TitleBounds.Height - 8, (int)(133 * DPIScale)));
             using (SolidBrush sb = new SolidBrush(d_backColor))
                 g.FillRectangle(sb, dark_area);
 
-            Rectangle light_area = new Rectangle((_TitleBounds.Width / 2) + 4, _TitleBounds.Height + 5, (_TitleBounds.Width / 2) - 3, Math.Min(Height - _TitleBounds.Height - 8, 133));
+            Rectangle light_area = new Rectangle((_TitleBounds.Width / 2) + 4, _TitleBounds.Height + 5, (_TitleBounds.Width / 2) - 3, Math.Min(Height - _TitleBounds.Height - 8, (int)(133 * DPIScale)));
             using (SolidBrush sb2 = new SolidBrush(l_backColor))
                 g.FillRectangle(sb2, light_area);
 

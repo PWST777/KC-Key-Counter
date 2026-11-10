@@ -267,7 +267,7 @@ namespace KC_Setup
 
             int WidthSize = 40;
 
-            Point position = new Point(Width - WidthSize - 1, 1); // Top right corner
+            Point position = new Point(CR_Size.Width - WidthSize - 1, 1); // Top right corner
             obj.CR_Location = position;
 
             Size size = new Size(WidthSize, 31);
@@ -298,7 +298,7 @@ namespace KC_Setup
             obj.CR_Size = size;
 
             obj.selectedColor = startColor;
-            obj.InitElement();
+            obj.InitElement(DPIScale);
 
             obj.Invalidate();
         }
@@ -311,7 +311,7 @@ namespace KC_Setup
             Point position = new Point(6, TitleBounds.Height + 7);
             obj.CR_Location = position;
 
-            Size size = new Size(obj_colorWheel.Width - 2, 28);
+            Size size = new Size(obj_colorWheel.CR_Size.Width - 2, 28);
             obj.CR_Size = size;
 
             if(initial) {
@@ -362,7 +362,7 @@ namespace KC_Setup
             objRGB.BringToFront();
             objHSL.BringToFront();
 
-            int xOffset = Math.Max(obj_colorWheel.Size.Width + 15, TitleBounds.Width + 5);
+            int xOffset = Math.Max(obj_colorWheel.CR_Size.Width + 15, TitleBounds.Width + 5);
 
             int objSize = Math.Clamp((CR_Size.Height - 135) / 6, 20, 54) + 2;
 
@@ -395,7 +395,7 @@ namespace KC_Setup
 
             SizeF textSize = Theme.MeasureString(rgbLabel.Content, Theme.Fonts.GetFontUsingSelection(rgbLabel.font));
 
-            int line1_startX = rgbLabel.CR_Location.X + (int)textSize.Width + 3;
+            int line1_startX = rgbLabel.CR_Location.X + (int)(textSize.Width / DPIScale) + 3;
             int line1_Y = rgbLabel.CR_Location.Y + 5;
 
             Point line1_pos = new Point(line1_startX, line1_Y);
@@ -412,7 +412,7 @@ namespace KC_Setup
 
             SizeF textSize2 = Theme.MeasureString(hslLabel.Content, Theme.Fonts.GetFontUsingSelection(hslLabel.font));
 
-            int line2_startX = hslLabel.CR_Location.X + (int)textSize2.Width + 3;
+            int line2_startX = hslLabel.CR_Location.X + (int)(textSize2.Width / DPIScale) + 3;
             int line2_Y = hslLabel.CR_Location.Y + 5;
 
             Point line2_pos = new Point(line2_startX, line2_Y);
@@ -462,7 +462,7 @@ namespace KC_Setup
             objS.BringToFront();
             objL.BringToFront();
 
-            int xOffset = Math.Max(obj_colorWheel.Size.Width + 15, TitleBounds.Width + 5);
+            int xOffset = Math.Max(obj_colorWheel.CR_Size.Width + 15, TitleBounds.Width + 5);
 
             int objSize = Math.Clamp((CR_Size.Height - 135) / 6, 20, 54);
 
@@ -546,7 +546,7 @@ namespace KC_Setup
             objS.BringToFront();
             objL.BringToFront();
 
-            int xOffset = Math.Max(obj_colorWheel.Size.Width + 65, TitleBounds.Width + 55);
+            int xOffset = Math.Max(obj_colorWheel.CR_Size.Width + 65, TitleBounds.Width + 55);
 
             int objSize = Math.Clamp((CR_Size.Height - 135) / 6, 20, 54);
 
@@ -568,7 +568,7 @@ namespace KC_Setup
             Point positionL = new Point(xOffset, 86 + (objSize * 5));
             objL.CR_Location = positionL;
 
-            Size size = new Size(Width - xOffset - 4, objSize - 4);
+            Size size = new Size(CR_Size.Width - xOffset - 4, objSize - 4);
             objR.CR_Size = size;
             objG.CR_Size = size;
             objB.CR_Size = size;
@@ -624,7 +624,7 @@ namespace KC_Setup
             var obj_colorWheel = Objects_ColorSelectForm.colorWheel; if (obj_colorWheel == null) return;
             obj.BringToFront();
 
-            int xOffset = obj_colorWheel.Width + 15;
+            int xOffset = obj_colorWheel.CR_Size.Width + 15;
 
             Point position = new Point(xOffset, CR_Size.Height - 40);
             obj.CR_Location = position;
