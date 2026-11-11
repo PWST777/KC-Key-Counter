@@ -106,7 +106,10 @@ namespace KC_Setup
         public static class Objects_Form1 {
             public static CR_MenuStrip menuStrip;
             public static CR_FormButtons formButtons;
+            public static CR_DockContainer left_dockContainer;
         }
+
+        public System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
         
         public Form1() {
             InitializeComponent();
@@ -114,6 +117,9 @@ namespace KC_Setup
             Application.AddMessageFilter(new InputMessageFilter(this));
 
             InitialFormSetup();
+
+            timer.Interval = 2000;
+            timer.Start();
         }
 
         public void InitialFormSetup() {
@@ -139,6 +145,10 @@ namespace KC_Setup
             Objects_Form1.formButtons = new CR_FormButtons();
             Controls.Add(Objects_Form1.formButtons);
             InitializeFormButtons();
+
+            Objects_Form1.left_dockContainer = new CR_DockContainer(this, CR_DockContainer.DockType.PinnedLeft);
+            Controls.Add(Objects_Form1.left_dockContainer);
+            InitializeLeftDockContainer();
         }
 
         public void InitializeMenuStrip(bool initial = true) {
@@ -187,11 +197,32 @@ namespace KC_Setup
             obj.Invalidate();
         }
 
+        public void InitializeLeftDockContainer(bool initial = true) {
+            var obj = Objects_Form1.left_dockContainer; if (obj == null) return;
+            obj.BringToFront();
+
+            Point position = new Point(2, Resources.Titles.Title.Height + 2); // Below title
+            obj.CR_Location = position;
+
+            Size size = new Size(Resources.Titles.Title.Width - 4, CR_Size.Height - Resources.Titles.Title.Height - 4);
+            obj.CR_Size = size;
+
+            if(initial) {
+                timer.Tick += (s, e) => {
+                    ColorSelectForm csf = new ColorSelectForm(Color.Black, null);
+                    csf.Show();
+                    obj.LayoutInsert(0, csf); };
+            }
+
+            obj.Invalidate();
+        }
+
         protected override void OnResize(EventArgs e) {
             base.OnResize(e);
 
             InitializeMenuStrip(false);
             InitializeFormButtons(false);
+            InitializeLeftDockContainer(false);
         }
 
         protected override void OnPaint(PaintEventArgs e) {
