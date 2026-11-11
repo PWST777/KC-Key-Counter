@@ -102,6 +102,11 @@ namespace KC_Setup.Classes
             }
         }
 
+        public AdvancedForm dockParent;
+        public bool Docked = false;
+
+        public Action<float> opacityChanged;
+
         public Size CR_Size;
 
         public float DPIScale = 1f;
@@ -124,7 +129,7 @@ namespace KC_Setup.Classes
 
             KeyPreview = true;
 
-            Opacity = 0;
+            ChangeOpacity(0);
             WindowManager.RefocusWindow(this);
             WindowManager.AttachFocusEvent(this);
 
@@ -141,6 +146,10 @@ namespace KC_Setup.Classes
             Size = CR_Size;
         }
 
+        public void ChangeOpacity(float opac) {
+            Opacity = opac;
+            opacityChanged?.Invoke(opac);
+        }
 
         public void UpdateDPIScale() {
             DPIScale = Theme.UIScale;

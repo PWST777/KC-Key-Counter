@@ -14,10 +14,10 @@ namespace KC_Setup.Classes
         
         public static System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
 
-        static Form currentForm;
+        static AdvancedForm currentForm;
         static WindowAction currentAction = WindowAction.Idle;
 
-        public static Action<Form> onFormFocused;
+        public static Action<AdvancedForm> onFormFocused;
 
         static WindowManager() {
             InitTimer();
@@ -30,7 +30,7 @@ namespace KC_Setup.Classes
             Reopening
         };
 
-        public static void AttachFocusEvent(Form caller) {
+        public static void AttachFocusEvent(AdvancedForm caller) {
             caller.Activated += (s, e) => FocusWindow(caller);
             caller.Deactivate += (s, e) => UnfocusWindow(caller);
         }
@@ -61,19 +61,19 @@ namespace KC_Setup.Classes
             }
         }
 
-        public static void CloseWindow(Form form) {
+        public static void CloseWindow(AdvancedForm form) {
             StartAction(form, WindowAction.Closing);
         }
 
-        public static void MinimizeWindow(Form form) {
+        public static void MinimizeWindow(AdvancedForm form) {
             StartAction(form, WindowAction.Minimizing);
         }
 
-        public static void RefocusWindow(Form form) {
+        public static void RefocusWindow(AdvancedForm form) {
             StartAction(form, WindowAction.Reopening);
         }
 
-        public static void FocusWindow(Form form) {
+        public static void FocusWindow(AdvancedForm form) {
             if (currentForm == form) {
                 StartAction(form, WindowAction.Reopening); }
             else {
@@ -82,14 +82,14 @@ namespace KC_Setup.Classes
             }
         }
 
-        public static void UnfocusWindow(Form form) {
+        public static void UnfocusWindow(AdvancedForm form) {
             if (currentAction != WindowAction.Idle && currentForm == form) return;
             try {
                 form.Opacity = 0.7;
             } catch { }
         }
 
-        public static void MaximizeWindow(Form form) { // No animation for this yet 3:
+        public static void MaximizeWindow(AdvancedForm form) { // No animation for this yet 3:
             if(currentForm.WindowState == FormWindowState.Maximized) {
                 currentForm.WindowState = FormWindowState.Normal;
             } else if (currentForm.WindowState == FormWindowState.Normal) {
@@ -97,7 +97,7 @@ namespace KC_Setup.Classes
             }
         }
 
-        public static void StartAction(Form form, WindowAction action) {
+        public static void StartAction(AdvancedForm form, WindowAction action) {
             bool needsFinishing = action != currentAction && currentAction != WindowAction.Idle;
             if(needsFinishing) { // If the animation hasn't finished, abruptly end it
                 FinishAction(currentForm);
@@ -107,7 +107,7 @@ namespace KC_Setup.Classes
         }
 
         // Call when the animation needs to finish
-        public static void FinishAction(Form form) {
+        public static void FinishAction(AdvancedForm form) {
             if(currentAction == WindowAction.Closing) { 
                 form.Close(); 
                 currentAction = WindowAction.Idle; 

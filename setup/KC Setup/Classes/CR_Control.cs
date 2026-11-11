@@ -33,11 +33,6 @@ namespace KC_Setup.Classes
             onDPIChanged?.Invoke(Theme.UIScale);
 
             UpdateDPIScale();
-
-            // Transparent background !!!
-            SetStyle(ControlStyles.UserPaint, true);
-            SetStyle(ControlStyles.SupportsTransparentBackColor, true);
-            BackColor = Color.Transparent;
         }
 
         public void SetPosition(Point p) {
