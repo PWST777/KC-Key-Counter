@@ -44,6 +44,11 @@ namespace KC_Setup.Controls
             ContentChanged += Invalidate;
 
             onDPIChanged += OnDPIChanged;
+
+            // Transparent background !!!
+            SetStyle(ControlStyles.UserPaint, true);
+            SetStyle(ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
         }
 
         public void OnDPIChanged(float DPI) {

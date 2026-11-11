@@ -47,6 +47,11 @@ namespace KC_Setup.Controls
 
         public CR_ColorWheel() {
             onDPIChanged += InitElement;
+
+            // Transparent background !!!
+            SetStyle(ControlStyles.UserPaint, true);
+            SetStyle(ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
         }
 
         public void InitElement(float DPI = 1f) {

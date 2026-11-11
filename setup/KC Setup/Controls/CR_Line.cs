@@ -23,7 +23,12 @@ namespace KC_Setup.Controls
         public float DPIScale = 1f;
 
         public CR_Line() {
-            StartFunctions(); 
+            StartFunctions();
+
+            // Transparent background !!!
+            SetStyle(ControlStyles.UserPaint, true);
+            SetStyle(ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
         }
 
         public CR_Line(params PointF[] _points) {
