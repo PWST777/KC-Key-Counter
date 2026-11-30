@@ -192,9 +192,4 @@ class HelloManim(Scene):
 
         self.play(Write(display_text), run_time = 1)
 
-        # *[ # Scale up each character one at a time
-        #      GrowFromPoint(char, [3, 1.3, 0])
-        #      for char in display_text
-        #  ]
-
         self.wait()
