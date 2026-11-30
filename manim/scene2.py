@@ -1,0 +1,276 @@
+from manim import *
+
+class Section2(Scene):
+    def construct(self):
+
+        # NVS title + text
+
+        nvs_text = Text("Non-Volatile Storage", font_size = 35)
+        nvs_text.shift([-4.4, 3.45, 0])
+
+        self.play(Write(nvs_text), run_time = 1)
+
+        nvs_title = Text("NVS", font_size = 120, color = BLUE)
+        nvs_title.shift([-5, 2.45, 0])
+
+        self.play(Write(nvs_title), run_time = 1)
+
+        # Memory grid
+
+        gridSize = 10
+        cellSize = 0.7
+
+        grid = VGroup()
+
+        for r in range(gridSize):
+            for c in range(gridSize):
+                cell = Square(side_length = cellSize, stroke_width = 5)
+
+                cell.move_to([
+                    -(((gridSize - 1) / 2) * cellSize) + (cellSize * c),
+                    (((gridSize - 1) / 2) * cellSize) - (cellSize * r), 0
+                ])
+
+                grid.add(cell)
+        grid.shift([3, 0, 0])
+        
+        self.play(Create(grid), run_time = 1)
+
+        # 20kb text
+
+        kb_text = Text("20kb", font_size = 200, stroke_width = 5, color = BLACK)
+        kb_text.shift([3, 0, 0])
+
+        self.play(Write(kb_text), run_time = 1)
+
+        # 20kb text + NVS title & text are faded out
+
+        self.play(FadeOut(kb_text), FadeOut(nvs_title), FadeOut(nvs_text), run_time = 1)
+
+        # Save packet + text
+
+        save_packet = Square(side_length = 5, stroke_width = 5)
+        save_packet.shift([-4, 0, 0])
+
+        sp_text = Text("Save Packet", font_size = 50)
+        sp_text.shift([-4, 3, 0])
+
+        self.play(LaggedStart(Create(save_packet), Write(sp_text), lag_ratio = 0.2), run_time = 1.1)
+
+
+        save_section1 = Square(side_length = 2.5, stroke_width = 5, color = GREEN, fill_opacity = 0.5)
+        save_section1.shift([-5.25, 1.25, 0])
+
+        section1_text = Text("Keys", font_size = 55, stroke_width = 3)
+        section1_text.shift([-5.25, 1.6, 0])
+
+        section1_type = Text("uint32", font = "Consolas", font_size = 40, stroke_width = 3)
+        section1_type.shift([-5.25, 0.8, 0])
+
+
+        save_section2 = Square(side_length = 2.5, stroke_width = 5, color = YELLOW, fill_opacity = 0.5)
+        save_section2.shift([-2.75, 1.25, 0])
+
+        section2_text = Text("Clicks", font_size = 55, stroke_width = 3)
+        section2_text.shift([-2.75, 1.7, 0])
+
+        section2_type = Text("uint32", font = "Consolas", font_size = 40, stroke_width = 3)
+        section2_type.shift([-2.75, 0.8, 0])
+
+
+        save_section3 = Square(side_length = 2.5, stroke_width = 5, color = PURPLE, fill_opacity = 0.5)
+        save_section3.shift([-5.25, -1.25, 0])
+
+        section3_text = Text("Time", font_size = 55, stroke_width = 3)
+        section3_text.shift([-5.25, -0.8, 0])
+
+        section3_type = Text("uint32", font = "Consolas", font_size = 40, stroke_width = 3)
+        section3_type.shift([-5.25, -1.7, 0])
+
+
+        save_section4 = Polygon(
+            [1.25, 1.25, 0],
+            [-1.25, 1.25, 0],
+            [-1.25, -1.25, 0],
+            [0, -1.25, 0],
+            [0, 0, 0],
+            [1.25, 0, 0],
+            stroke_width = 5, 
+            color = ORANGE,
+            fill_opacity = 0.5
+        )
+        save_section4.shift([-2.75, -1.25, 0])
+
+        section4_text = Text("Index", font_size = 55, stroke_width = 3)
+        section4_text.shift([-2.75, -0.8, 0])
+
+        section4_type = Text("uint24", font = "Consolas", font_size = 40, stroke_width = 3)
+        section4_type.shift([-2.75, -1.7, 0])
+
+        self.play(
+            LaggedStart(
+                LaggedStart(
+                    Create(save_section1), 
+                    Write(section1_text), 
+                    Write(section1_type), 
+                lag_ratio = 0.1),
+                LaggedStart(
+                    Create(save_section2), 
+                    Write(section2_text), 
+                    Write(section2_type), 
+                lag_ratio = 0.1),
+            lag_ratio = 0.3),
+        run_time = 1.4)
+
+        self.play(
+            LaggedStart(
+                Create(save_section3), 
+                Write(section3_text), 
+                Write(section3_type), 
+            lag_ratio = 0.1),
+        run_time = 1.1)
+        
+        self.play(
+            LaggedStart(
+                Create(save_section4), 
+                Write(section4_text), 
+                Write(section4_type), 
+            lag_ratio = 0.1),
+        run_time = 1.1)
+
+        sTotal_text = Text("15 bytes", font_size = 50)
+        sTotal_text.shift([-4, -3, 0])
+
+        self.play(Write(sTotal_text), run_time = 0.9)
+
+        # Move generated cell to the 1st cell in the grid
+
+        obj_cell = VGroup()
+        obj_cell.add(save_packet, save_section1, save_section2, save_section3, save_section4)
+
+        # Separate VGroup for the labels as they will fade out
+
+        obj_texts = VGroup()
+        obj_texts.add(section1_text, section1_type,
+        section2_text, section2_type,
+        section3_text, section3_type,
+        section4_text, section4_type)
+
+        self.play(FadeOut(obj_texts, sTotal_text, sp_text), run_time = 0.5)
+
+        self.play(
+            obj_cell.animate.scale(cellSize / 5).move_to([
+                -(((gridSize - 1) / 2) * cellSize) + 3,
+                (((gridSize - 1) / 2) * cellSize), 0
+            ]),
+        run_time = 0.7)
+
+        # Center the memory grid and the memory packet on screen
+
+        self.play(
+            obj_cell.animate.move_to([
+                -(((gridSize - 1) / 2) * cellSize),
+                (((gridSize - 1) / 2) * cellSize), 0
+            ]),
+            grid.animate.move_to([0, 0, 0]),
+        run_time = 0.7)
+
+        # 0.075% of 20kb text
+
+        percent_text = Text("0.075%", font_size = 60)
+        percent_text.shift([-(((gridSize - 1) / 2) * cellSize) - 2, (((gridSize - 1) / 2) * cellSize), 0])
+
+        ofTotal_text = Text("of 20kb", font_size = 35)
+        ofTotal_text.shift([-(((gridSize - 1) / 2) * cellSize) - 1.5, (((gridSize - 1) / 2) * cellSize) - 0.6, 0])
+
+        self.play(
+            LaggedStart(
+                Write(percent_text),
+                Write(ofTotal_text),
+            lag_ratio = 0.3), 
+        run_time = 1.3)
+
+        self.play(FadeOut(percent_text, ofTotal_text), run_time = 0.5)
+
+        # Focus & unfocus on 1 cell + 10k lifetime cycles text
+
+        self.play(
+            FadeOut(grid),
+            obj_cell.animate.scale(7 / cellSize).move_to([0, 0, 0]),
+        run_time = 0.7)
+
+        lifetime_text = Text("10,000 lifetime cycles", font_size = 75, stroke_width = 4, color = GREY)
+        self.play(Write(lifetime_text), run_time = 1.5)
+        self.play(FadeOut(lifetime_text), run_time = 0.5)
+
+        self.play(
+            FadeIn(grid),
+            obj_cell.animate.scale(cellSize / 7).move_to([
+                -(((gridSize - 1) / 2) * cellSize),
+                (((gridSize - 1) / 2) * cellSize), 0
+            ]),
+        run_time = 0.7)
+
+        # Move grid further to the left & show the slot system text
+
+        self.play(
+            obj_cell.animate.move_to([
+                -(((gridSize - 1) / 2) * cellSize) - 3,
+                (((gridSize - 1) / 2) * cellSize), 0
+            ]),
+            grid.animate.move_to([-3, 0, 0]),
+        run_time = 0.7)
+
+        slotSys_text = Text("Slot\nSystem", font_size = 100, color = BLUE)
+        slotSys_text.shift([3, 0, 0])
+
+        self.play(Write(slotSys_text), run_time = 1)
+        self.play(FadeOut(slotSys_text), run_time = 0.65)
+
+        # Scale horizontally & recenter the grid
+
+        scaleCoef = 1.35
+
+        self.play(
+            grid.animate.scale([scaleCoef, 1, 1]).move_to([0, 0, 0]),
+            obj_cell.animate.scale([scaleCoef, 1, 1]).move_to([
+                -(((gridSize - 1) / 2) * cellSize) * scaleCoef,
+                (((gridSize - 1) / 2) * cellSize), 0
+            ]),
+        run_time = 0.7)
+
+        self.play(FadeOut(obj_cell), run_time = 0.5)
+
+        # Create a 10x10 grid of text objects
+
+        text_grid = VGroup()
+
+        for r in range(gridSize):
+            for c in range(gridSize):
+                txt = Text(f"{((r * gridSize) + c + 1)}", font_size = 40, stroke_width = 3)
+
+                txt.move_to([
+                    (-(((gridSize - 1) / 2) * cellSize) + (cellSize * c)) * scaleCoef,
+                    (((gridSize - 1) / 2) * cellSize) - (cellSize * r), 0
+                ])
+
+                text_grid.add(txt)
+        
+        # Shine over all the cells & fade in their text objects
+
+        self.play(
+            LaggedStart( # Shine over all the cells
+                *[
+                    square.animate.set_fill(opacity = 0.6)
+                    for square in grid
+                ],
+            lag_ratio = 0.01),
+            LaggedStart( # Write all the labels
+                *[
+                    Write(txt)
+                    for txt in text_grid
+                ],
+            lag_ratio = 0.01),
+        run_time = 1.25)
+
+        self.wait()
