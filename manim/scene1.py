@@ -1,6 +1,6 @@
 from manim import *
 
-class HelloManim(Scene):
+class Section1(Scene):
     def construct(self):
 
         # Install the 'LCD Dot Matrix HD44780U' font here: https://fontstruct.com/fontstructions/show/476121/lcd_dot_matrix_hd44780u
