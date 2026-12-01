@@ -53,7 +53,7 @@ class Section2(Scene):
 
         # Save packet + text
 
-        save_packet = Square(side_length = 5, stroke_width = 5)
+        save_packet = Square(side_length = 5, stroke_width = 5, stroke_color = WHITE)
         save_packet.shift([-4, 0, 0])
 
         sp_text = Text("Save Packet", font_size = 50)
@@ -324,6 +324,7 @@ class Section2(Scene):
             [1.25, 0, 0],
             stroke_width = 5, 
             color = ManimColor.from_rgb([255, 190, 84]),
+            stroke_color = WHITE,
             fill_opacity = 1
         )
         index_sq.shift([-4, 0, 0]).scale(2)
@@ -363,7 +364,7 @@ class Section2(Scene):
 
             text_grid[i].move_to([
                 (-edge_coef + (cellSize * (i % gridSize))) * scaleCoef,
-                edge_coef - (cellSize * int(i / gridSize)), 0
+                edge_coef - (cellSize * (i // gridSize)), 0
             ])
 
             low_text_value = text_value - 100
@@ -444,5 +445,70 @@ class Section2(Scene):
                 ], 
             lag_ratio = 0.001),
         run_time = 2)
+
+        # Fade out the select outline, grid and cell object partially & 1,000,000 lifetime cycles text
+
+        self.play(
+            *[
+                FadeOut(box)
+                for box in all_boxes
+            ], 
+            FadeOut(obj_cell),
+        run_time = 0.5)
+
+        self.play(
+            grid.animate.set_opacity(0.4), 
+            text_grid.animate.set_opacity(0.4),
+        run_time = 0.5)
+
+        lifetime_text_2 = Text("1,000,000 lifetime cycles", font_size = 75, stroke_width = 4, color = GREY)
+        self.play(Write(lifetime_text_2), run_time = 1.5)
+        self.play(
+            FadeOut(lifetime_text_2),
+            grid.animate.set_opacity(1), 
+            text_grid.animate.set_opacity(1),
+        run_time = 0.5)
+
+        # Rescale back to regular size & move grid to the right & refocus the memory cell
+        
+        self.play(
+            grid.animate.scale([1 / scaleCoef, 1, 1]).move_to([3, 0, 0]),
+            *[
+                text_grid[i].animate.scale(0.8).move_to([
+                    (-edge_coef + (cellSize * (i % gridSize)) + 3),
+                    edge_coef - (cellSize * (i // gridSize)), 0
+                ])
+                for i in range(gridContent)
+            ],
+        run_time = 0.7)
+
+        # Reposition cell object to where cell 255 is on the grid & focus on it
+
+        obj_cell.move_to([(-edge_coef + (cellSize * 3)) + 3, edge_coef - (cellSize * 4), 0])
+        obj_cell.scale([1 / scaleCoef, 1, 1])
+        obj_cell.color = ManimColor([255, 255, 119])
+        obj_cell.stroke_color = WHITE
+
+        index_text_2 = Text("255", font = "Consolas", font_size = 180, stroke_width = 6,
+        stroke_color = BLACK, color = BLACK, fill_opacity = 0.85)
+        
+        index_text_2.scale(cellSize / 5).move_to([(-edge_coef + (cellSize * 3)) + 3, edge_coef - (cellSize * 4), 0])
+
+        obj_cell.remove(index_text)
+        obj_cell.add(index_text_2)
+
+        self.play(FadeIn(obj_cell), run_time = 0.2)
+
+        self.play(
+            obj_cell.animate.scale(5 / cellSize).move_to([-4, 0, 0]),
+        run_time = 1)
+
+        # The amount of times saved text
+
+        amount_text = Paragraph("The amount of", "times saved", font_size = 40, stroke_width = 2,
+        stroke_color = BLACK, color = BLACK, fill_opacity = 0.85, alignment = "center")
+        amount_text.shift([-4, -1.7, 0])
+
+        self.play(Write(amount_text), run_time = 1)
 
         self.wait()
