@@ -3,6 +3,8 @@ from manim import *
 class Section2(Scene):
     def construct(self):
 
+        # Install the 'LCD Dot Matrix HD44780U' font here: https://fontstruct.com/fontstructions/show/476121/lcd_dot_matrix_hd44780u
+
         # NVS title + text
 
         nvs_text = Text("Non-Volatile Storage", font_size = 35)
@@ -20,6 +22,8 @@ class Section2(Scene):
         gridSize = 10
         cellSize = 0.7
 
+        edge_coef = (((gridSize - 1) / 2) * cellSize)
+
         grid = VGroup()
 
         for r in range(gridSize):
@@ -27,8 +31,8 @@ class Section2(Scene):
                 cell = Square(side_length = cellSize, stroke_width = 5)
 
                 cell.move_to([
-                    -(((gridSize - 1) / 2) * cellSize) + (cellSize * c),
-                    (((gridSize - 1) / 2) * cellSize) - (cellSize * r), 0
+                    -edge_coef + (cellSize * c),
+                    edge_coef - (cellSize * r), 0
                 ])
 
                 grid.add(cell)
@@ -160,8 +164,8 @@ class Section2(Scene):
 
         self.play(
             obj_cell.animate.scale(cellSize / 5).move_to([
-                -(((gridSize - 1) / 2) * cellSize) + 3,
-                (((gridSize - 1) / 2) * cellSize), 0
+                -edge_coef + 3,
+                edge_coef, 0
             ]),
         run_time = 0.7)
 
@@ -169,8 +173,8 @@ class Section2(Scene):
 
         self.play(
             obj_cell.animate.move_to([
-                -(((gridSize - 1) / 2) * cellSize),
-                (((gridSize - 1) / 2) * cellSize), 0
+                -edge_coef,
+                edge_coef, 0
             ]),
             grid.animate.move_to([0, 0, 0]),
         run_time = 0.7)
@@ -178,10 +182,10 @@ class Section2(Scene):
         # 0.075% of 20kb text
 
         percent_text = Text("0.075%", font_size = 60)
-        percent_text.shift([-(((gridSize - 1) / 2) * cellSize) - 2, (((gridSize - 1) / 2) * cellSize), 0])
+        percent_text.shift([-edge_coef - 2, edge_coef, 0])
 
         ofTotal_text = Text("of 20kb", font_size = 35)
-        ofTotal_text.shift([-(((gridSize - 1) / 2) * cellSize) - 1.5, (((gridSize - 1) / 2) * cellSize) - 0.6, 0])
+        ofTotal_text.shift([-edge_coef - 1.5, edge_coef - 0.6, 0])
 
         self.play(
             LaggedStart(
@@ -206,8 +210,8 @@ class Section2(Scene):
         self.play(
             FadeIn(grid),
             obj_cell.animate.scale(cellSize / 7).move_to([
-                -(((gridSize - 1) / 2) * cellSize),
-                (((gridSize - 1) / 2) * cellSize), 0
+                -edge_coef,
+                edge_coef, 0
             ]),
         run_time = 0.7)
 
@@ -215,8 +219,8 @@ class Section2(Scene):
 
         self.play(
             obj_cell.animate.move_to([
-                -(((gridSize - 1) / 2) * cellSize) - 3,
-                (((gridSize - 1) / 2) * cellSize), 0
+                -edge_coef - 3,
+                edge_coef, 0
             ]),
             grid.animate.move_to([-3, 0, 0]),
         run_time = 0.7)
@@ -234,8 +238,8 @@ class Section2(Scene):
         self.play(
             grid.animate.scale([scaleCoef, 1, 1]).move_to([0, 0, 0]),
             obj_cell.animate.scale([scaleCoef, 1, 1]).move_to([
-                -(((gridSize - 1) / 2) * cellSize) * scaleCoef,
-                (((gridSize - 1) / 2) * cellSize), 0
+                -edge_coef * scaleCoef,
+                edge_coef, 0
             ]),
         run_time = 0.7)
 
@@ -247,11 +251,11 @@ class Section2(Scene):
 
         for r in range(gridSize):
             for c in range(gridSize):
-                txt = Text(f"{((r * gridSize) + c + 1)}", font_size = 40, stroke_width = 3)
+                txt = Text(f"{((r * gridSize) + c + 1)}", font = "Consolas", font_size = 40, stroke_width = 3)
 
                 txt.move_to([
-                    (-(((gridSize - 1) / 2) * cellSize) + (cellSize * c)) * scaleCoef,
-                    (((gridSize - 1) / 2) * cellSize) - (cellSize * r), 0
+                    (-edge_coef + (cellSize * c)) * scaleCoef,
+                    edge_coef - (cellSize * r), 0
                 ])
 
                 text_grid.add(txt)
@@ -259,18 +263,186 @@ class Section2(Scene):
         # Shine over all the cells & fade in their text objects
 
         self.play(
-            LaggedStart( # Shine over all the cells
+            LaggedStart(
+                LaggedStart( # Write all the labels
+                    *[
+                        Write(txt)
+                        for txt in text_grid
+                    ],
+                lag_ratio = 0.01),
+                LaggedStart( # Shine over all the cells
+                    *[
+                        square.animate.set_fill(opacity = 0.6)
+                        for square in grid
+                    ],
+                lag_ratio = 0.01),
+            lag_ratio = 0.1),
+        run_time = 1.2)
+
+        self.play(
+            LaggedStart(
+                LaggedStart( # Remove all the shine from the cells
+                    *[
+                        square.animate.set_fill(opacity = 0)
+                        for square in grid
+                    ],
+                lag_ratio = 0.01),
+                LaggedStart( # Fade out all the labels
+                    *[
+                        FadeOut(txt)
+                        for txt in text_grid
+                    ],
+                lag_ratio = 0.01),
+            lag_ratio = 0.3),
+        run_time = 1.2)
+
+        
+        # Rescale back to regular size & move grid to the right & refocus the memory cell
+
+        self.play(FadeIn(obj_cell), run_time = 0.5)
+
+        self.play(
+            grid.animate.scale([1 / scaleCoef, 1, 1]).move_to([3, 0, 0]),
+            obj_cell.animate.scale([1 / scaleCoef, 1, 1]).move_to([
+                -edge_coef + 3,
+                edge_coef, 0
+            ]),
+        run_time = 0.7)
+
+        self.play(obj_cell.animate.scale(5 / cellSize).move_to([-4, 0, 0]), run_time = 0.7)
+
+        # Fade out the indivitual sections and have 1 single color based on their 'index'
+
+        self.play(save_section4.animate.scale(2).shift([-1.25, 1.25, 0]), run_time = 0.7)
+
+        index_sq = Polygon(
+            [1.25, 1.25, 0],
+            [-1.25, 1.25, 0],
+            [-1.25, -1.25, 0],
+            [0, -1.25, 0],
+            [1.25, -1.25, 0],
+            [1.25, 0, 0],
+            stroke_width = 5, 
+            color = ManimColor.from_rgb([255, 190, 84]),
+            fill_opacity = 1
+        )
+        index_sq.shift([-4, 0, 0]).scale(2)
+
+        self.play(Transform(save_section4, index_sq), run_time = 0.5)
+
+        obj_cell.add(index_sq)
+
+        index_text = Text("212", font = "Consolas", font_size = 180, stroke_width = 6,
+            stroke_color = BLACK, color = BLACK, fill_opacity = 0.85)
+        index_text.shift([-4, 0, 0])
+
+        self.play(Write(index_text), run_time = 1)
+
+        obj_cell.add(index_text)
+
+        # Move generated cell to the 1st cell in the grid & scale up again
+
+        self.play(
+            grid.animate.scale([scaleCoef, 1, 1]).move_to([0, 0, 0]),
+            obj_cell.animate.scale([(cellSize / 5) * scaleCoef, cellSize / 5, cellSize / 5]).move_to([
+                -edge_coef * scaleCoef,
+                edge_coef, 0
+            ]),
+        run_time = 0.7)
+
+        # Regenerate text grid content & grid color based on each cell's 'index'
+
+        gridContent = gridSize * gridSize
+        for i in range(gridContent):
+            text_value = 212 + i
+            if text_value > 255:
+                text_value -= gridContent
+
+            text_grid[i] = Text(f"{text_value}", color = BLACK, stroke_color = BLACK,
+            fill_opacity = 0.85, stroke_width = 3, font = "Consolas", font_size = 32)
+
+            text_grid[i].move_to([
+                (-edge_coef + (cellSize * (i % gridSize))) * scaleCoef,
+                edge_coef - (cellSize * int(i / gridSize)), 0
+            ])
+
+            low_text_value = text_value - 100
+            grid[i].color = ManimColor([
+                int(min(low_text_value * 2.3, 255)),
+                int(min(low_text_value * 1.75, 255)),
+                int(min(low_text_value * 0.77, 255)),
+            ])
+            grid[i].stroke_color = WHITE
+
+        self.play(FadeOut(index_text), run_time = 0.3)
+
+        # Show all the cells & fade in their text objects
+
+        self.play(
+            LaggedStart(
+                LaggedStart( # Write all the labels
+                    *[
+                        Write(txt)
+                        for txt in text_grid
+                    ],
+                lag_ratio = 0.01),
+                LaggedStart( # Shine over all the cells
+                    *[
+                        square.animate.set_fill(opacity = 1)
+                        for square in grid
+                    ],
+                lag_ratio = 0.01),
+            lag_ratio = 0.1),
+        run_time = 1.2)
+
+        # Create the select outline and move it across the biggest index objects
+        # Multiple objects are created to simulate motion blur
+
+        all_boxes = VGroup()
+
+        for i in range(20):
+            select_box = Rectangle(width = cellSize * scaleCoef, height = cellSize,
+            stroke_color = PURE_BLUE, stroke_opacity = 0.25, fill_opacity = 0.02, stroke_width = 10)
+
+            select_box.move_to([
+                -edge_coef * scaleCoef,
+                edge_coef, 0
+            ])
+
+            all_boxes.add(select_box)
+
+        self.play(
+            *[
+                Create(box)
+                for box in all_boxes
+            ], 
+        run_time = 0.6)
+
+        move_path = VMobject()
+
+        path_points = [
+            [-edge_coef * scaleCoef, edge_coef, 0],
+            [edge_coef * scaleCoef, edge_coef, 0],
+            [edge_coef * scaleCoef, edge_coef - (cellSize * 1), 0],
+            [-edge_coef * scaleCoef, edge_coef - (cellSize * 1), 0],
+            [-edge_coef * scaleCoef, edge_coef - (cellSize * 2), 0],
+            [edge_coef * scaleCoef, edge_coef - (cellSize * 2), 0],
+            [edge_coef * scaleCoef, edge_coef - (cellSize * 3), 0],
+            [-edge_coef * scaleCoef, edge_coef - (cellSize * 3), 0],
+            [-edge_coef * scaleCoef, edge_coef - (cellSize * 4), 0],
+            [(-edge_coef + (cellSize * 4)) * scaleCoef, edge_coef - (cellSize * 4), 0],
+            [(-edge_coef + (cellSize * 3)) * scaleCoef, edge_coef - (cellSize * 4), 0]
+        ]
+
+        move_path.set_points_as_corners(path_points)
+
+        self.play(
+            LaggedStart(
                 *[
-                    square.animate.set_fill(opacity = 0.6)
-                    for square in grid
-                ],
-            lag_ratio = 0.01),
-            LaggedStart( # Write all the labels
-                *[
-                    Write(txt)
-                    for txt in text_grid
-                ],
-            lag_ratio = 0.01),
-        run_time = 1.25)
+                    MoveAlongPath(box, move_path)
+                    for box in all_boxes
+                ], 
+            lag_ratio = 0.001),
+        run_time = 2)
 
         self.wait()
