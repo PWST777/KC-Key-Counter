@@ -172,12 +172,132 @@ class Section3(ThreeDScene):
                 if i == 0 else
                 AnimationGroup(
                     *[
-                        cel.animate.set_fill(opacity = cel.get_fill_opacity() * 0.5)
+                        cel.animate.set_fill(opacity = cel.get_fill_opacity() * 0.35)
+                        .set_stroke(opacity = 0.35)
                         for cel in cell_area[i]
                     ]
                 )
                 for i in range(len(cell_area))
             ],
         run_time = 0.5)
+
+        # Make the first packet be bigger and compare it with the text byte data
+
+        self.play(
+            cell_area[0].animate.scale(4).move_to([x_offset, y_offset, 0])
+            .set_stroke(width = 3), 
+        run_time = 0.5)
+
+        code_string = [
+            "const uint8_t",
+            "s08_2[8] = {",
+            "  0b00000101,",
+            "  0b00001101,",
+            "  0b00011110,",
+            "  0b00011110,",
+            "  0b00111110,",
+            "  0b00111110,",
+            "  0b01111100,",
+            "  0b01111100 }",
+        ]
+        
+        code_text = Paragraph(
+            *code_string,
+            font = "Consolas", 
+            font_size = 61)
+        code_text.shift([3, y_offset + 0.82, 0])
+
+        code_text[0].set_color(BLUE)
+        code_text[1].set_color(WHITE)
+        code_text[1][0:5].set_color(BLUE_B)
+        code_text[1][5:9].set_color(GREY_A)
+        code_text[1][6].set_color(GREEN_A)
+        code_text[2:10].set_color(GREEN_A)
+
+        self.play(Write(code_text), run_time = 1.2)
+
+        # Focus only the characters that are 1 in binary
+
+        self.play(
+            *[
+                char_mob.animate.set_style(
+                    stroke_width = 8 if char_str == '1' else 0,
+                    fill_opacity = 1 if char_str == '1' else 0.2,
+                    stroke_color = WHITE if char_str == '1' else GREY)
+                for line_mob, line_str in zip(code_text, code_string)
+                for char_mob, char_str in zip(line_mob, "".join(line_str.split()))
+            ],
+        run_time = 0.5)
+
+        self.play(FadeOut(cell_area), FadeOut(code_text), run_time = 0.5)
+
+        # Replay the LCD animation, this time using ConceptOutline and ConceptDigit
+        
+        self.play(LaggedStart(
+                Create(lcd_pcb),
+                Create(lcd_border),
+                Create(lcd_screen),
+            lag_ratio = 0.2), 
+        run_time = 0.8)
+
+        self.play(FadeIn(lcd_pixels), run_time = 0.25)
+         
+        # This time, the algorithm excludes packets that are 100% white
+        
+        images = ["ConceptOutline.png", "ConceptDigit.png", "ConceptFill.png"]
+
+        lcd_packets2 = []
+        lcd_packets2_pos = []
+
+        for i in range(3):
+            image = Image.open(images[i]).convert("RGB")
+
+            lcd_packets2.append(VGroup())
+            lcd_packets2_pos.append([])
+        
+            for r in range(8):
+                for c in range(16):
+
+                    use_section = False
+                    for r2 in range(8):
+                        for c2 in range(8):
+                            r_, g_, b_ = image.getpixel((posOffset_x + c2, posOffset_y + r2))
+
+                            lit_pixel = (r_ < 128 and g_ < 128 and b_ < 128)
+                            if lit_pixel: use_section = True
+                    if not use_section: continue # Skip empty sections
+
+                    packet = VGroup()
+
+                    packet_base = Rectangle(
+                        width = pixel_size_h * 8, height = pixel_size_v * 8,
+                        stroke_width = 5, color = WHITE
+                    )
+        
+                    packet.add(packet_base)
+        
+                    posOffset_x = c * 8
+                    posOffset_y = r * 8
+                    for r2 in range(8):
+                        for c2 in range(8):
+                            r_, g_, b_ = image.getpixel((posOffset_x + c2, posOffset_y + r2))
+
+                            lit_pixel = (r_ < 128 and g_ < 128 and b_ < 128)
+                            pixel = Rectangle( # *0.7 for the gap inbetween pixels
+                                width = pixel_size_h, height = pixel_size_v,
+                                color = WHITE, fill_opacity = 1 if lit_pixel else 0, stroke_width = 1
+                            )
+
+                            pixel.move_to([
+                                -(pixel_size_h * 3.5) + (pixel_size_h * c2),
+                                (pixel_size_v * 3.5) - (pixel_size_v * r2), 0
+                            ])
+
+                            packet.add(pixel)
+                    lcd_packets2[i].add(packet)
+                    lcd_packets2_pos[i].append([c, r])
+
+            for j in range(len(lcd_packets2_pos[i])):
+                lcd_packets[j].move_to([j % 8 - 3.5, 5, 0]).scale(1.5)
 
         self.wait()
