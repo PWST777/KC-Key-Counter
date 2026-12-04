@@ -10,6 +10,25 @@ class Section3(ThreeDScene):
 
         self.set_camera_orientation(phi = 0.9, theta = -1.57)
 
+        # Background pattern
+
+        background = NumberPlane(
+            x_range = [-15, 15, 0.8],
+            y_range = [-10, 10, 0.8],
+
+            background_line_style = {
+                "stroke_color": GREY,
+                "stroke_width": 1,
+                "stroke_opacity": 0.25
+            },
+
+            axis_config = {
+                "stroke_opacity": 0
+            }
+        )
+
+        self.play(Create(background), run_time = 1)
+
         # 12864LCD Objects + sections
 
         lcd_pcb = Rectangle(            
@@ -245,11 +264,12 @@ class Section3(ThreeDScene):
         # This time, the algorithm excludes packets that are 100% white
         
         images = ["ConceptOutline.png", "ConceptDigit.png", "ConceptFill.png"]
+        img_count = len(images)
 
         lcd_packets2 = []
         lcd_packets2_pos = []
 
-        for i in range(3):
+        for i in range(img_count):
             image = Image.open(images[i]).convert("RGB")
 
             lcd_packets2.append(VGroup())
@@ -257,6 +277,8 @@ class Section3(ThreeDScene):
         
             for r in range(8):
                 for c in range(16):
+                    posOffset_x = c * 8
+                    posOffset_y = r * 8
 
                     use_section = False
                     for r2 in range(8):
@@ -264,7 +286,9 @@ class Section3(ThreeDScene):
                             r_, g_, b_ = image.getpixel((posOffset_x + c2, posOffset_y + r2))
 
                             lit_pixel = (r_ < 128 and g_ < 128 and b_ < 128)
-                            if lit_pixel: use_section = True
+                            if lit_pixel: 
+                                use_section = True
+                                break
                     if not use_section: continue # Skip empty sections
 
                     packet = VGroup()
@@ -275,9 +299,7 @@ class Section3(ThreeDScene):
                     )
         
                     packet.add(packet_base)
-        
-                    posOffset_x = c * 8
-                    posOffset_y = r * 8
+
                     for r2 in range(8):
                         for c2 in range(8):
                             r_, g_, b_ = image.getpixel((posOffset_x + c2, posOffset_y + r2))
@@ -297,7 +319,126 @@ class Section3(ThreeDScene):
                     lcd_packets2[i].add(packet)
                     lcd_packets2_pos[i].append([c, r])
 
-            for j in range(len(lcd_packets2_pos[i])):
-                lcd_packets[j].move_to([j % 8 - 3.5, 5, 0]).scale(1.5)
+            for j in range(len(lcd_packets2[i])):
+                lcd_packets2[i][j].move_to([j % 8 - 3.5, 5, 0]).scale(1.5)
+
+        # For each 'layer', take all the pixels sections and place them in their respective positions
+
+        for i in range(img_count):
+            time_coef = (2 + len(lcd_packets2[i])) * 0.0555
+            self.play(
+                LaggedStart(
+                    *[
+                        Succession(
+                            FadeIn(lcd_packets2[i][j]),
+                            lcd_packets2[i][j].animate.scale(0.6667).move_to([
+                                -(pixel_size_h * 60) + (pixel_size_h * 8 * lcd_packets2_pos[i][j][0]),
+                                (pixel_size_v * 28) - (pixel_size_v * 8 * lcd_packets2_pos[i][j][1]), 0
+                            ]),
+                            lcd_packets2[i][j][0].animate.scale(0.6667).move_to([
+                                -(pixel_size_h * 60) + (pixel_size_h * 8 * lcd_packets2_pos[i][j][0]),
+                                (pixel_size_v * 28) - (pixel_size_v * 8 * lcd_packets2_pos[i][j][1]), 0
+                            ]).set_stroke(width = 0),
+                        )
+                        for j in range(len(lcd_packets2[i]))
+                    ],
+                lag_ratio = 0.1), 
+            run_time = time_coef)
+
+        # Add for each individual layer an outline & text as the last element for the next animation
+
+        for i in range(img_count):
+            layerText = Text(f"Layer {(i + 1)}", font_size = 40)
+
+            layerOutline = Rectangle(
+                width = pixel_size_h * 128, height = pixel_size_v * 64,
+                stroke_width = 5, stroke_color = WHITE, fill_opacity = 0.2) 
+            layerText.next_to(layerOutline, RIGHT)
+
+            lcd_packets2[i].add(layerText)
+            lcd_packets2[i].add(layerOutline)
+
+        # Separate the individual layers from the screen on the z-axis & merge back together
+
+        self.play(
+            *[
+                Succession(
+                    AnimationGroup(
+                        Create(lcd_packets2[i][len(lcd_packets2[i]) - 1]),
+                        Create(lcd_packets2[i][len(lcd_packets2[i]) - 2])
+                    ),
+                    lcd_packets2[i].animate.shift([0, 0, i * (2.5 / (img_count - 1)) + 0.5])
+                )
+                for i in range(img_count)
+            ],
+        run_time = 0.8)
+
+        self.wait(0.2)
+
+        self.play(
+            *[
+                Succession(
+                    lcd_packets2[i].animate.shift([0, 0, -(i * (2.5 / (img_count - 1)) + 0.5)]),
+                    AnimationGroup(
+                        Uncreate(lcd_packets2[i][len(lcd_packets2[i]) - 1]),
+                        Uncreate(lcd_packets2[i][len(lcd_packets2[i]) - 2])
+                    )
+                )
+                for i in range(img_count)
+            ],
+        run_time = 0.8)
+
+        # Fade out the last layer (ConceptFill) & redo it pixel by pixel
+
+        self.play(FadeOut(lcd_packets2[2]), run_time = 0.5)
+
+        # Regenerate every pixel that needs to be printed as a unique object
+
+        l3_pixels = VGroup()
+
+        move_path = VMobject()
+        move_points = []
+
+        image_2 = Image.open("ConceptFill.png").convert("RGB")
+
+        for c in range(80): # Only render the first 80 pixels in length
+            for r in range(64):
+                r_, g_, b_ = image_2.getpixel((c, r))
+                
+                lit_pixel = (r_ < 128 and g_ < 128 and b_ < 128)
+                if not lit_pixel: continue
+
+                pixel = Rectangle(width = pixel_size_h, height = pixel_size_v, fill_opacity = 1)
+
+                position = [
+                    -(pixel_size_h * 63.5) + (pixel_size_h * c),
+                    (pixel_size_v * 31.5) - (pixel_size_v * r), 0
+                ]
+                
+                pixel.move_to(position)
+
+                l3_pixels.add(pixel)
+                move_points.append(position)
+
+        move_path.set_points_as_corners(move_points)
+
+        draw_cursor = Rectangle(width = pixel_size_h * 7, height = pixel_size_v * 7, 
+        fill_opacity = 1, fill_color = RED, stroke_width = 0)
+
+        draw_cursor.move_to(move_points[0])
+        self.play(Create(draw_cursor), run_time = 0.5)
+
+        runTime = 3
+
+        self.play(
+            Succession(
+                *[
+                    Create(px)
+                    for px in l3_pixels
+                ],
+            ),
+            MoveAlongPath(draw_cursor, move_path, rate_func = linear),
+            run_time = runTime
+        )
 
         self.wait()
