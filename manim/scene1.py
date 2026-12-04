@@ -5,6 +5,25 @@ class Section1(Scene):
 
         # Install the 'LCD Dot Matrix HD44780U' font here: https://fontstruct.com/fontstructions/show/476121/lcd_dot_matrix_hd44780u
 
+        # Background pattern
+
+        background = NumberPlane(
+            x_range = [-10, 10, 0.8],
+            y_range = [-6, 6, 0.8],
+
+            background_line_style = {
+                "stroke_color": GREY,
+                "stroke_width": 1,
+                "stroke_opacity": 0.25
+            },
+
+            axis_config = {
+                "stroke_opacity": 0
+            }
+        )
+
+        self.play(Create(background), run_time = 1)
+        
         # Computer shape + inner text
 
         computer_polygon = Polygon(
