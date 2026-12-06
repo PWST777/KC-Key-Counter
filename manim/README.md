@@ -5,8 +5,8 @@ This doesn't directly contribute to the actual source code of the project, this 
 Some of the scenes contain resources needed that need to be installed, a list of their names followed by a download link can be seen here:
 ### Section 1
 'LCD Dot Matrix HD44780U' Font -> https://fontstruct.com/fontstructions/show/476121/lcd_dot_matrix_hd44780u
-### Section 3
-Download the images found in the `resources/section3` folder and place them next in the same directory as your python script.  
+### Section 4
+Download the images found in the `resources/section4` folder and place them next in the same directory as your python script.  
 These images are neccesary to generate the images found in the actual animation, the image content can be changed, however the image cannot be resized.
 ***
 *(All scenes are labeled in the order they appear in the youtube video(s))*
