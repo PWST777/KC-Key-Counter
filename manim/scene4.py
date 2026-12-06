@@ -1,7 +1,7 @@
 from manim import *
 from PIL import Image
 
-class Section3(ThreeDScene):
+class Section4(ThreeDScene):
     def construct(self):
 
         # At the moment, this takes a REALLLYYY long to render, probably due to me designing with my ass
