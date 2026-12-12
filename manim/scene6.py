@@ -1,6 +1,6 @@
 from manim import *
 
-class SectionX(Scene):
+class Section6(Scene):
     def construct(self):
 
         # Background pattern
