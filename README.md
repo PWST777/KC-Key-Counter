@@ -1,5 +1,8 @@
 # KC-Key-Counter
 
+## Current State
+This repository is unfinished due to the project needing more work on the PC side, changes will occur on all sides of this repository.
+
 ## Basic Info
 Setup software for my KC Key counter project, a physical key counter circuit made on ESP32 boards  
 Project made for the following youtube video, I reccomend watching this to understand what the project is about:
@@ -34,7 +37,11 @@ This section is not finished at the moment due to the lack of a finished version
 
 ## Documentation  
 These are all the documents avaliable about the KC Key Counter project: (none exist yet, these need to be made)  
+
 - Full circuit setup guide
 - Troubleshooting guide
 - ESP32 side technical documentation
 - Setup / Desktop side technical documentation
+
+## Manim animations
+This folder contains the python code to make animations using the `Manim` python library, these animations are present in the final youtube video(s) but don't directly contribute to the source code of this project.
